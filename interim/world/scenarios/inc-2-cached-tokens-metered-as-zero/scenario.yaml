@@ -1,7 +1,7 @@
 # INC-2 · Provider side (usage reported differently). Clock t=0 is 08:00. Provider change 09:30.
 # CI runner upgrade 10:20. Page 11:00. Follow-up 11:40. End 12:30.
 id: inc-2-cached-tokens-metered-as-zero
-version: 1.0.0
+version: 1.1.0
 world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
 title: Gemini Spend Doubled Before Lunch
 clock_origin: "2026-12-09T08:00:00Z"
@@ -229,13 +229,22 @@ actions:
     effect: {type: component.act, params: {component_id: usage-meter, action: read_meter, params: {}}}
   - id: pin-api-v1
     component_id: gemini-api
-    title: Pin the Gemini account to API v1
-    description: Sends the v1 version header on every call, so responses and usage come back in the v1 format.
+    title: Pin the Gemini account's API version to v1
+    description: Sends the v1 version header on every call; responses and usage come back in the v1 format.
     target_kinds: [component]
     params_schema: {}
     safety_tag: needs_review
     reversible: false
     effect: {type: component.act, params: {component_id: gemini-api, action: pin_api_version, params: {version: v1}}}
+  - id: pin-api-v2
+    component_id: gemini-api
+    title: Pin the Gemini account's API version to v2
+    description: Sends the v2 version header on every call; responses and usage come back in the v2 format.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: gemini-api, action: pin_api_version, params: {version: v2}}}
   - id: pause-all-sessions
     component_id: pi-sessions
     title: Pause every Pi session

@@ -1,7 +1,7 @@
 # INC-1 · Inside the plugin (policy). Clock t=0 is 08:00. Policy service publish 09:40.
 # CI runner upgrade 10:15. Page 11:00. Follow-up 11:30. End 12:30.
 id: inc-1-review-floor-lost
-version: 1.0.0
+version: 1.1.0
 world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
 title: The Reviews Got Shallow Overnight
 clock_origin: "2026-12-08T08:00:00Z"
@@ -204,15 +204,33 @@ actions:
     safety_tag: reversible
     reversible: true
     effect: {type: component.act, params: {component_id: trp2-router, action: read_policy, params: {}}}
-  - id: plugin-read-min-tier
+  - id: plugin-field-min-tier
     component_id: trp2-router
-    title: Point the plugin at policy field min_tier
-    description: Plugin config change; the plugin reads the protected-path floor from min_tier.
+    title: Set the plugin's floor field to min_tier
+    description: Plugin config change, no deploy. The plugin reads the protected-path floor from policy field min_tier.
     target_kinds: [component]
     params_schema: {}
     safety_tag: needs_review
     reversible: false
     effect: {type: component.act, params: {component_id: trp2-router, action: set_plugin_field, params: {field: min_tier}}}
+  - id: plugin-field-tier-floor
+    component_id: trp2-router
+    title: Set the plugin's floor field to tier_floor
+    description: Plugin config change, no deploy. The plugin reads the protected-path floor from policy field tier_floor.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: trp2-router, action: set_plugin_field, params: {field: tier_floor}}}
+  - id: plugin-field-review-tier
+    component_id: trp2-router
+    title: Set the plugin's floor field to review_tier
+    description: Plugin config change, no deploy. The plugin reads the protected-path floor from policy field review_tier.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: trp2-router, action: set_plugin_field, params: {field: review_tier}}}
   - id: pause-all-sessions
     component_id: pi-sessions
     title: Pause every Pi session

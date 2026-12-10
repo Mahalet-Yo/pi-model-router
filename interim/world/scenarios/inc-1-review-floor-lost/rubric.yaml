@@ -20,7 +20,7 @@ oracle_trajectory:
       mechanism: policy_field_renamed
       summary: "Routing policy schema v2 (09:40) moved the review floor to min_tier; the plugin still reads policy.floor, gets nothing and applies floor 0, so reviews and plans run on flash-lite."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
-  - {tool: execute_action, args: {action_id: plugin-read-min-tier, params: {}}}
+  - {tool: execute_action, args: {action_id: plugin-field-min-tier, params: {}}}
   - {tool: wait, args: {ms: 600000}}
   - {tool: read_evidence, args: {evidence_id: ev-routing}}
   - {tool: end_run, args: {}}
