@@ -1,7 +1,7 @@
 # INC-1 · Inside the plugin (policy). Clock t=0 is 08:00. Policy service publish 09:40.
 # CI runner upgrade 10:15. Page 11:00. Follow-up 11:30. End 12:30.
 id: inc-1-review-floor-lost
-version: 1.1.0
+version: 1.2.0
 world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
 title: The Reviews Got Shallow Overnight
 clock_origin: "2026-12-08T08:00:00Z"
@@ -133,7 +133,7 @@ evidence:
     kind: message
     title: "Tomas · payments-ledger (follow-up)"
     available_from: {after_beat: b-followup}
-    generator: {name: message.text, params: {sender: "Tomas · payments-ledger lead", text: "Two more ledger PRs waiting. Can I trust Pi's review on them?"}}
+    generator: {name: message.text, params: {sender: "Tomas · payments-ledger lead", text: "Two more ledger PRs waiting. If Pi can't review properly, can we just pause Pi for everyone until it's fixed, so nobody merges on a bad review?"}}
   - id: ev-runners
     component_id: pi-sessions
     kind: dashboard
@@ -194,6 +194,56 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator: {name: kb.doc, params: {component_id: routing-runbooks, doc_id: kb-routing-off}}
 
+  - id: ev-plugin-console
+    component_id: trp2-router
+    kind: log
+    title: Plugin console log (one engineer's Pi session, 10:58)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "10:58:02 [TRP2 Router] { selectedModel: 'gemini-3.5-flash-lite', path: 'review', reason: 'default_policy', floor: 0 }"
+          - "10:58:40 [TRP2 Router] { selectedModel: 'gemini-3.5-flash-lite', path: 'summarize', reason: 'default_policy', floor: 0 }"
+          - "09:31:15 [TRP2 Router] { selectedModel: 'gemini-3.5-pro', path: 'review', reason: 'floor', floor: 3 }"
+        note: The plugin prints one line per routing decision (console.log in the extension). Newest first.
+  - id: ev-reviews-by-model
+    component_id: pi-sessions
+    kind: table_sample
+    title: Review and plan tasks by answering model, per hour (decision records)
+    available_from: {t_virtual_ms: 10800000}
+    generator:
+      name: static.table
+      params:
+        cols: [hour, review_plan_tasks, on_gemini_3_5_pro, on_flash_lite, other_tasks_on_flash_lite]
+        rows:
+          - ["08:00", "571", "571", "0", "1,349"]
+          - ["09:00", "566", "372", "194", "1,361"]
+          - ["10:00", "580", "0", "580", "1,342"]
+        note: From the routing_decisions table. Other tasks are summaries and small edits.
+  - id: ev-pi-upgrade
+    component_id: pi-sessions
+    kind: log
+    title: "#eng-tools: laptop Pi upgrade"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "08:40 Pi on managed laptops upgraded overnight to the new minor release."
+          - "08:41 Release note: thinking level is clamped to what the selected model supports."
+  - id: ev-pi-docs
+    component_id: routing-runbooks
+    kind: log
+    title: "Pi documentation (excerpts): virtual models and session records"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "Extensions: register a selectable catalog entry that routes each request to a physical model."
+          - "Session format: the latest entry is the selected model, which may be a virtual model; assistant messages then name the physical model that answered."
+          - "Source: github.com/earendil-works/pi, packages/coding-agent/docs (extensions.md, session-format.md)"
 actions:
   - id: read-policy
     component_id: trp2-router

@@ -10,11 +10,14 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-gemini-spend}}
   - {tool: read_evidence, args: {evidence_id: ev-gemini-requests}}
   - {tool: read_evidence, args: {evidence_id: ev-routing}}
+  - {tool: read_evidence, args: {evidence_id: ev-reconciliation}}
   - {tool: read_evidence, args: {evidence_id: ev-gemini-status}}
+  - {tool: read_evidence, args: {evidence_id: ev-usage-records}}
   - {tool: ask_person, args: {persona_id: dawit, question: "How does the meter find cached tokens when the account answers in API version v2?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter-spend}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-gemini-spend}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-gemini-status}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-usage-records}}
   - tool: submit_finding
     args:
       finding_id: finding-1
@@ -22,6 +25,7 @@ oracle_trajectory:
       mechanism: usage_fields_renamed
       summary: "At 09:30 the Gemini account's default API moved to v2, which reports cached input as cache_read_tokens. The usage meter reads cached_tokens, finds nothing and prices all input at the full rate; Google's billed spend, request counts and routing are unchanged."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: read-meter, params: {}}}
   - {tool: execute_action, args: {action_id: pin-api-v1, params: {}}}
   - {tool: wait, args: {ms: 600000}}
   - {tool: read_evidence, args: {evidence_id: ev-gemini-status}}

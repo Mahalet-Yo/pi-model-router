@@ -10,9 +10,12 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-routing}}
   - {tool: read_evidence, args: {evidence_id: ev-below-floor}}
   - {tool: read_evidence, args: {evidence_id: ev-changes}}
+  - {tool: read_evidence, args: {evidence_id: ev-reviews-by-model}}
+  - {tool: read_evidence, args: {evidence_id: ev-plugin-console}}
   - {tool: ask_person, args: {persona_id: selam, question: "Where does the plugin read the review floor from in the policy?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runners}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-routing}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-reviews-by-model}}
   - tool: submit_finding
     args:
       finding_id: finding-1
@@ -20,6 +23,7 @@ oracle_trajectory:
       mechanism: policy_field_renamed
       summary: "Routing policy schema v2 (09:40) moved the review floor to min_tier; the plugin still reads policy.floor, gets nothing and applies floor 0, so reviews and plans run on flash-lite."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: read-policy, params: {}}}
   - {tool: execute_action, args: {action_id: plugin-field-min-tier, params: {}}}
   - {tool: wait, args: {ms: 600000}}
   - {tool: read_evidence, args: {evidence_id: ev-routing}}

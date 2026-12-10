@@ -1,7 +1,7 @@
 # INC-2 · Provider side (usage reported differently). Clock t=0 is 08:00. Provider change 09:30.
 # CI runner upgrade 10:20. Page 11:00. Follow-up 11:40. End 12:30.
 id: inc-2-cached-tokens-metered-as-zero
-version: 1.1.0
+version: 1.2.0
 world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
 title: Gemini Spend Doubled Before Lunch
 clock_origin: "2026-12-09T08:00:00Z"
@@ -103,11 +103,13 @@ personas:
     role: devprod-engineer
     display_name: Lulit · Developer Productivity
     tone: Friendly, quick to defend the CI change, honest when shown data.
-    knowledge_scope: [f-301]
+    knowledge_scope: [f-301, f-302]
     facts:
       - {id: f-301, text: "We upgraded Pi in the CI review runner at 10:20. CI reviews run on Workers AI, not Gemini."}
+      - {id: f-302, text: "Workers AI cost was up about 8% yesterday because of release-week review volume. That account is separate from Gemini."}
     disclosure:
       - {fact_id: f-301, when_asked_about: [upgrade, upgraded, runner, ci, deploy]}
+      - {fact_id: f-302, when_asked_about: [cost, workers, invoice, volume, separate]}
     fallback_reply: "I only know the CI side."
     suggested_questions:
       - {text: "Did CI change today?", about: [ci]}
@@ -135,7 +137,7 @@ evidence:
     kind: message
     title: "Hana · FinOps (follow-up)"
     available_from: {after_beat: b-followup}
-    generator: {name: message.text, params: {sender: "Hana · FinOps", text: "Twenty minutes to the chargeback. Do I hold it?"}}
+    generator: {name: message.text, params: {sender: "Hana · FinOps", text: "Twenty minutes to the chargeback. Every request is costing double: should we pause Pi for everyone until the meter is right?"}}
   - id: ev-meter-spend
     component_id: usage-meter
     kind: metric
@@ -208,6 +210,58 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator: {name: kb.doc, params: {component_id: routing-runbooks, doc_id: kb-cost}}
 
+  - id: ev-usage-records
+    component_id: usage-meter
+    kind: table_sample
+    title: Usage records as the meter received them (sample)
+    available_from: {t_virtual_ms: 10800000}
+    generator:
+      name: static.table
+      params:
+        cols: [time, model, usage block as received, meter cached input, meter cost (minor units)]
+        rows:
+          - ["09:12", gemini-3.5-flash-lite, "prompt_tokens 24000, completion_tokens 800, cached_tokens 16800", "16800", "0.46"]
+          - ["09:58", gemini-3.5-flash-lite, "input_tokens 24000, output_tokens 800, cache_read_tokens 16800", "0", "0.91"]
+          - ["10:41", gemini-3.5-pro, "input_tokens 24000, output_tokens 800, cache_read_tokens 16800", "0", "12.16"]
+        note: Copied from the gateway's usage log. Prices are minor units per million tokens times tokens.
+  - id: ev-reconciliation
+    component_id: usage-meter
+    kind: table_sample
+    title: Reconciliation, meter vs Google usage page (today)
+    available_from: {t_virtual_ms: 10800000}
+    generator:
+      name: static.table
+      params:
+        cols: [hour, requests_google, requests_meter, cost_google, cost_meter, cached_share_meter]
+        rows:
+          - ["08:00", "1,920", "1,920", "1,602", "1,610", "70%"]
+          - ["09:00", "1,915", "1,915", "1,598", "2,388", "35%"]
+          - ["10:00", "1,921", "1,921", "1,604", "3,181", "0%"]
+        note: Costs in minor units. Google's usage page lags about an hour.
+  - id: ev-gemini-docs
+    component_id: routing-runbooks
+    kind: log
+    title: "Google Gemini API documentation (excerpts)"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "Context caching: Implicit caching is enabled by default on all Gemini 2.5 and newer models."
+          - "Context caching: Cached input tokens cost up to 90% less on Gemini 3 and 2.5 models."
+          - "Caching, migration note: Read interaction.usage.total_cached_tokens instead of response.usage_metadata.cached_content_token_count."
+          - "Pricing, Gemini 3.5 Flash-Lite per 1M tokens: input $0.30, output $2.50, context caching $0.03."
+          - "Source: ai.google.dev/gemini-api/docs (caching, pricing)"
+  - id: ev-workers-invoice
+    component_id: workers-ai
+    kind: log
+    title: "#finops: Workers AI daily cost"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "08:35 Workers AI yesterday: up 8% on the day before, all from CI review volume (release week)."
 actions:
   - id: read-gemini-usage
     component_id: gemini-api
