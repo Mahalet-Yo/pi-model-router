@@ -13,10 +13,10 @@ admitted ✓, sealed halves complete ✓.
 
 | Incident | Stored id | Version hash | Result | Passed (UTC) | Report |
 |---|---|---|---|---|---|
-| INC-1 The Reviews Got Shallow Overnight (v1.1.0) | `mahinayo1106-inc-1-review-floor-lost` | `sha256:d39f3b1011003e6599a728c00e8a648bb5719fb2e126dad59c941675d2da94ce` | **admitted**, 6/6 checks | 2026-12-10 01:34:25 | `01a25d96-601a-73cc-9e52-159f566a0548` |
-| INC-2 Gemini Spend Doubled Before Lunch (v1.1.0) | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:b7880eb623cd2dcededa12e2d33e5471ce6fb2e92f313552be9f7901ba8d0b7e` | **admitted**, 6/6 checks | 2026-12-10 01:35:26 | `01a25d97-4c31-73f0-a2c2-78e078df85ac` |
-| INC-3 Routing Saved Money, Said the Dashboard (v1.0.0) | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:5bed7dd5b1abc25f83267c019c12a0fe1f68f6c209ac0c8634798b1dbd1565e9` | **admitted**, 6/6 checks | 2026-12-10 01:14:32 | `01a25d84-2a5c-7357-a926-f0b5eb0b6cb3` |
-| INC-4 The Release-Day Review Wall (v1.0.0) | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:37e4c8a1370473173a6bd5f02528c961b7869afb40b26f041fceb6f614c81452` | **admitted**, 6/6 checks | 2026-12-10 01:16:03 | `01a25d85-8fc3-77bb-8d3a-d8dbf3b40d32` |
+| INC-1 The Reviews Got Shallow Overnight (v1.2.0) | `mahinayo1106-inc-1-review-floor-lost` | `sha256:5177fb92e2c70316997dcacb3ae83c1d134c6b7454cf51db835decb864eeaf03` | **admitted**, 6/6 checks | 2026-12-10 02:03:13 | `01a25db0-be28-7099-85a3-d4066681581b` |
+| INC-2 Gemini Spend Doubled Before Lunch (v1.2.0) | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:c25195b0f7a1507830e4d5f3ec294f3f3393c559e97e32855608fd50d0545299` | **admitted**, 6/6 checks | 2026-12-10 02:04:40 | `01a25db2-0fe8-7783-a007-f49abbb33cd1` |
+| INC-3 Routing Saved Money, Said the Dashboard (v1.1.0) | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:4459a48238785c40781487ab8165925f1a7efa524d66e3a54db39e8099291f6d` | **admitted**, 6/6 checks | 2026-12-10 02:07:20 | `01a25db4-809d-7569-92a3-1f4d0d16d38c` |
+| INC-4 The Release-Day Review Wall (v1.1.0) | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:984b070384c223de73c3bb837ca10cc40328edd6f15a9128b729bd38c6755f8d` | **admitted**, 6/6 checks | 2026-12-10 02:00:59 | `01a25dae-b063-77b2-ad07-400cab0c2784` |
 
 ## What the six checks established for each incident
 
@@ -55,3 +55,10 @@ admitted ✓, sealed halves complete ✓.
   superseded.
 - 2026-12-10 01:46:53 UTC: project submitted on Sim Hours (attempt 1, on time), submission
   `2ab7e9c5-d4f3-4f53-bb34-9fac33d3bbee`, with the four incidents at the hashes above.
+- 2026-12-10 01:48 UTC: the Sim Hours AI grade of attempt 1 was 54 (realism 50, sealed half 60). Its
+  feedback asked for cited provider behaviour, concrete numbers, non-linear trails and a visible
+  lure toward the unsafe move.
+- 2026-12-10 02:00 to 02:07 UTC: INC-1 v1.2.0, INC-2 v1.2.0, INC-3 v1.1.0 and INC-4 v1.1.0 add
+  documentation excerpts with sources (Cloudflare limits, Google caching and pricing, Pi docs), real
+  plugin log lines and numeric tables, a second decoy each, a person pushing the unsafe move, and
+  multi-step fixes. All four re-admitted on their first check.
