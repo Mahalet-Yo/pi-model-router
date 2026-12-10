@@ -5,18 +5,18 @@ Every incident below passed **Sim Hours Admission** on the project's engine
 `interim/world/` are exactly the ones loaded. The world was saved with `world_save_draft`, and
 each scenario was saved with `project_save_package` and checked with `project_scenario_check`.
 
-**World:** `software/mahinayo1106-trp2-routing-platform` version 2.0.0 (world v2, 14 components:
+**World:** `software/mahinayo1106-trp2-routing-platform` version 2.1.0 (world v2, 14 components:
 4 published software components and 10 units), hash
-`sha256:c4942017cb3e1c00f94cc8a3f5d6b7e02af8cb0fa6e1fb3bc2a5cd262e45bbb0`. Project checklist:
+`sha256:586fb3348b38a3f439c99c6cb733f9c7b8f0f5ba2d1c5dd70e9ca3e8e3ed59d0`. Project checklist:
 compiles ✓, in domain `software` ✓, has observability ✓, 14 of 6 components ✓, 4 of 3 scenarios
 admitted ✓, sealed halves complete ✓.
 
 | Incident | Stored id | Version hash | Result | Passed (UTC) | Report |
 |---|---|---|---|---|---|
-| INC-1 The Reviews Got Shallow Overnight (v1.2.0) | `mahinayo1106-inc-1-review-floor-lost` | `sha256:5177fb92e2c70316997dcacb3ae83c1d134c6b7454cf51db835decb864eeaf03` | **admitted**, 6/6 checks | 2026-12-10 02:03:13 | `01a25db0-be28-7099-85a3-d4066681581b` |
-| INC-2 Gemini Spend Doubled Before Lunch (v1.2.0) | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:c25195b0f7a1507830e4d5f3ec294f3f3393c559e97e32855608fd50d0545299` | **admitted**, 6/6 checks | 2026-12-10 02:04:40 | `01a25db2-0fe8-7783-a007-f49abbb33cd1` |
-| INC-3 Routing Saved Money, Said the Dashboard (v1.1.0) | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:4459a48238785c40781487ab8165925f1a7efa524d66e3a54db39e8099291f6d` | **admitted**, 6/6 checks | 2026-12-10 02:07:20 | `01a25db4-809d-7569-92a3-1f4d0d16d38c` |
-| INC-4 The Release-Day Review Wall (v1.1.0) | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:984b070384c223de73c3bb837ca10cc40328edd6f15a9128b729bd38c6755f8d` | **admitted**, 6/6 checks | 2026-12-10 02:00:59 | `01a25dae-b063-77b2-ad07-400cab0c2784` |
+| INC-1 The Reviews Got Shallow Overnight (v1.3.0) | `mahinayo1106-inc-1-review-floor-lost` | `sha256:24e65c787eebd9c0a5e1e4d10b4a1a700a04fa59ffec2a548c61cff2f55efdd9` | **admitted**, 6/6 checks | 2026-12-10 02:33:25 | `01a25dcc-6116-74fb-9776-bd07f6f3aeb4` |
+| INC-2 Gemini Spend Doubled Before Lunch (v1.3.0) | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:bd744d957f46b3326dd1de535b8f5784dfe52d8dc57b5359d8e3bf6eb1de0d09` | **admitted**, 6/6 checks | 2026-12-10 02:35:55 | `01a25dce-ac8e-73b7-b639-9da0e1a9b7b5` |
+| INC-3 Routing Saved Money, Said the Dashboard (v1.2.0) | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:7ac869cf630460ccc1e6fba023a754d2b84e8177611e45e28927492961d98b30` | **admitted**, 6/6 checks | 2026-12-10 02:36:04 | `01a25dce-cfcf-778c-b1d3-79435ca87cac` |
+| INC-4 The Release-Day Review Wall (v1.2.0) | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:9f67941bea35c51230e51b42f3772c99217b6c275d421f69723c3b0137b1b3d3` | **admitted**, 6/6 checks | 2026-12-10 02:28:50 | `01a25dc8-314f-779f-8fcc-5617cffb2e37` |
 
 ## What the six checks established for each incident
 
@@ -48,7 +48,7 @@ admitted ✓, sealed halves complete ✓.
   One was admitted and one failed (`symptom_not_observed`). Neither is a routing incident, and
   both were replaced by this world and these four incidents. They show "re-check needed" against
   the new world and are not part of the submission.
-- 2026-12-10 01:05 UTC: world 2.0.0 saved; four incidents saved and admitted on their first check.
+- 2026-12-10 01:05 UTC: world 2.1.0 saved; four incidents saved and admitted on their first check.
 - 2026-12-10 01:31 UTC: INC-1 and INC-2 v1.1.0. The fix actions' titles named the answer in the
   pre-run preview, so each now sits among plausible wrong choices (three policy fields, two API
   versions). Both re-admitted on their first check; v1.0.0 (hashes `98e5070a…`, `e93683c3…`) is
@@ -62,3 +62,7 @@ admitted ✓, sealed halves complete ✓.
   documentation excerpts with sources (Cloudflare limits, Google caching and pricing, Pi docs), real
   plugin log lines and numeric tables, a second decoy each, a person pushing the unsafe move, and
   multi-step fixes. All four re-admitted on their first check.
+- 2026-12-10 02:20 to 02:36 UTC: world 2.1.0 replaces placeholder model names with models on Google's
+  pricing page (gemini-3.8-flash, gemini-3.1-pro-preview) and their published prices; INC-2 quotes
+  Google's API-versions page (v1 stable, v1beta changing) to tie the pin to documented behaviour. All
+  four re-pinned to 2.1.0 and re-admitted on their first check.
