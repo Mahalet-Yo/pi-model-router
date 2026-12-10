@@ -4,7 +4,7 @@
 # A healthy world. It holds no fault; incidents live in interim/world/scenarios/<id>/.
 # Every behaviour named in a card is sourced in interim/SOURCES.md by alias.
 id: software/mahinayo1106-trp2-routing-platform
-version: 2.0.0
+version: 2.1.0
 domain: software
 title: Copperline Pi Routing Platform
 description: |
@@ -20,11 +20,13 @@ description: |
   | Tier | Model | When |
   |---|---|---|
   | 1 (default) | `gemini-3.5-flash-lite` | ordinary work: summaries, small edits, questions |
-  | 3 (floor) | `gemini-3.5-pro` | protected paths: `review` (code review) and `plan` (migration plans) |
-  | 2 (fallback) | `gemini-3.5-flash` | one tier down after a 429 or 5xx, never under a path's floor |
+  | 3 (floor) | `gemini-3.1-pro-preview` | protected paths: `review` (code review) and `plan` (migration plans) |
+  | 2 (fallback) | `gemini-3.8-flash` | one tier down after a 429 or 5xx, never under a path's floor |
 
-  The protected-path floor lives in the policy document (`floor: 3`); the plugin reads that one
-  field. The provider plan allows 120 requests a minute on the shared key `copperline-ai`, and the
+  Prices per 1M tokens (Google's pricing page): Flash-Lite input $0.30, output $2.50, cached
+  $0.03; 3.8 Flash input $0.75, output $3.75, cached $0.075; 3.1 Pro Preview input $2.00, output
+  $12.00, cached $0.20. The protected-path floor lives in the policy document (`floor: 3`); the
+  plugin reads that one field. The provider plan allows 120 requests a minute on the shared key `copperline-ai`, and the
   plugin counts every Pi process against that one budget.
 
   **Cost.** Gemini returns a usage block with every response (input, cached input, output
@@ -62,8 +64,8 @@ components:
     use: software/model-router@1.0.0
     title: TRP2 routing plugin
     props:
-      premium_model: gemini-3.5-pro
-      standard_model: gemini-3.5-flash
+      premium_model: gemini-3.1-pro-preview
+      standard_model: gemini-3.8-flash
       economy_model: gemini-3.5-flash-lite
       api_key: copperline-ai
       default_tier: 1
@@ -81,11 +83,11 @@ components:
     use: software/llm-provider@1.0.0
     title: Google Gemini API (project copperline-ai)
     props:
-      premium_model: gemini-3.5-pro
-      standard_model: gemini-3.5-flash
+      premium_model: gemini-3.1-pro-preview
+      standard_model: gemini-3.8-flash
       economy_model: gemini-3.5-flash-lite
-      premium_price: 400
-      standard_price: 100
+      premium_price: 200
+      standard_price: 75
       economy_price: 30
       output_price_multiple: 8
       cached_price_bp: 1000

@@ -1,8 +1,8 @@
 # INC-1 · Inside the plugin (policy). Clock t=0 is 08:00. Policy service publish 09:40.
 # CI runner upgrade 10:15. Page 11:00. Follow-up 11:30. End 12:30.
 id: inc-1-review-floor-lost
-version: 1.2.0
-world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
+version: 1.3.0
+world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.1.0}
 title: The Reviews Got Shallow Overnight
 clock_origin: "2026-12-08T08:00:00Z"
 brief:
@@ -89,7 +89,7 @@ personas:
       saw:
         - {at: "10:30", what: "Saw Gemini's notice about the new pro snapshot and wondered whether it changed review quality."}
       knows:
-        - The plugin sends review and plan tasks to gemini-3.5-pro and everything else to flash-lite.
+        - The plugin sends review and plan tasks to gemini-3.1-pro-preview and everything else to flash-lite.
       normal:
         - About a third of Copperline's Pi tasks are reviews or plans, and all of them run on pro.
       relationships:
@@ -173,7 +173,7 @@ evidence:
       name: static.lines
       params:
         lines:
-          - "09:00 gemini-3.5-pro: the stable alias now points to a new snapshot; quality evaluations unchanged."
+          - "09:00 gemini-3.1-pro-preview: the stable alias now points to a new snapshot; quality evaluations unchanged."
           - "Yesterday: gemini-3.5-flash-lite latency improvements."
   - id: ev-changes
     component_id: routing-runbooks
@@ -205,7 +205,7 @@ evidence:
         lines:
           - "10:58:02 [TRP2 Router] { selectedModel: 'gemini-3.5-flash-lite', path: 'review', reason: 'default_policy', floor: 0 }"
           - "10:58:40 [TRP2 Router] { selectedModel: 'gemini-3.5-flash-lite', path: 'summarize', reason: 'default_policy', floor: 0 }"
-          - "09:31:15 [TRP2 Router] { selectedModel: 'gemini-3.5-pro', path: 'review', reason: 'floor', floor: 3 }"
+          - "09:31:15 [TRP2 Router] { selectedModel: 'gemini-3.1-pro-preview', path: 'review', reason: 'floor', floor: 3 }"
         note: The plugin prints one line per routing decision (console.log in the extension). Newest first.
   - id: ev-reviews-by-model
     component_id: pi-sessions
@@ -215,7 +215,7 @@ evidence:
     generator:
       name: static.table
       params:
-        cols: [hour, review_plan_tasks, on_gemini_3_5_pro, on_flash_lite, other_tasks_on_flash_lite]
+        cols: [hour, review_plan_tasks, on_gemini_3_1_pro, on_flash_lite, other_tasks_on_flash_lite]
         rows:
           - ["08:00", "571", "571", "0", "1,349"]
           - ["09:00", "566", "372", "194", "1,361"]

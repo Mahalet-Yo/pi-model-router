@@ -1,8 +1,8 @@
 # INC-4 · Pi/provider side (quota scope). Clock t=0 is 12:00. Release-day PR wave 13:25.
 # Runner scaled 13:30. Dashboard tile republish 14:05. Page 14:10. Follow-up 14:40. End 16:00.
 id: inc-4-ci-reviews-throttled
-version: 1.1.0
-world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
+version: 1.2.0
+world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.1.0}
 title: The Release-Day Review Wall
 clock_origin: "2026-12-09T12:00:00Z"
 brief:
