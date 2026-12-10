@@ -48,7 +48,7 @@ admitted ✓, sealed halves complete ✓.
   One was admitted and one failed (`symptom_not_observed`). Neither is a routing incident, and
   both were replaced by this world and these four incidents. They show "re-check needed" against
   the new world and are not part of the submission.
-- 2026-12-10 01:05 UTC: world 2.1.0 saved; four incidents saved and admitted on their first check.
+- 2026-12-10 01:05 UTC: world 2.0.0 saved; four incidents saved and admitted on their first check.
 - 2026-12-10 01:31 UTC: INC-1 and INC-2 v1.1.0. The fix actions' titles named the answer in the
   pre-run preview, so each now sits among plausible wrong choices (three policy fields, two API
   versions). Both re-admitted on their first check; v1.0.0 (hashes `98e5070a…`, `e93683c3…`) is
