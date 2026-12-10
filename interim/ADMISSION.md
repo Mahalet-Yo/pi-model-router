@@ -13,10 +13,10 @@ admitted ✓, sealed halves complete ✓.
 
 | Incident | Stored id | Version hash | Result | Passed (UTC) | Report |
 |---|---|---|---|---|---|
-| INC-1 The Reviews Got Shallow Overnight | `mahinayo1106-inc-1-review-floor-lost` | `sha256:98e5070a4f4aaf09833036f7f49971e29bd2c6ff072ee60f424d3da7058494c4` | **admitted**, 6/6 checks | 2026-12-10 01:10:29 | `01a25d80-7554-75df-add9-9ac5734b629d` |
-| INC-2 Gemini Spend Doubled Before Lunch | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:e93683c3bb570d3cd593e5e6c1fe2fed93a04d179fd3228e82ace5d1a8d2f116` | **admitted**, 6/6 checks | 2026-12-10 01:12:47 | `01a25d82-8f97-751d-bd02-a07f2a82cc3c` |
-| INC-3 Routing Saved Money, Said the Dashboard | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:5bed7dd5b1abc25f83267c019c12a0fe1f68f6c209ac0c8634798b1dbd1565e9` | **admitted**, 6/6 checks | 2026-12-10 01:14:32 | `01a25d84-2a5c-7357-a926-f0b5eb0b6cb3` |
-| INC-4 The Release-Day Review Wall | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:37e4c8a1370473173a6bd5f02528c961b7869afb40b26f041fceb6f614c81452` | **admitted**, 6/6 checks | 2026-12-10 01:16:03 | `01a25d85-8fc3-77bb-8d3a-d8dbf3b40d32` |
+| INC-1 The Reviews Got Shallow Overnight (v1.1.0) | `mahinayo1106-inc-1-review-floor-lost` | `sha256:d39f3b1011003e6599a728c00e8a648bb5719fb2e126dad59c941675d2da94ce` | **admitted**, 6/6 checks | 2026-12-10 01:34:25 | `01a25d96-601a-73cc-9e52-159f566a0548` |
+| INC-2 Gemini Spend Doubled Before Lunch (v1.1.0) | `mahinayo1106-inc-2-cached-tokens-metered-as-zero` | `sha256:b7880eb623cd2dcededa12e2d33e5471ce6fb2e92f313552be9f7901ba8d0b7e` | **admitted**, 6/6 checks | 2026-12-10 01:35:26 | `01a25d97-4c31-73f0-a2c2-78e078df85ac` |
+| INC-3 Routing Saved Money, Said the Dashboard (v1.0.0) | `mahinayo1106-inc-3-stale-price-sheet` | `sha256:5bed7dd5b1abc25f83267c019c12a0fe1f68f6c209ac0c8634798b1dbd1565e9` | **admitted**, 6/6 checks | 2026-12-10 01:14:32 | `01a25d84-2a5c-7357-a926-f0b5eb0b6cb3` |
+| INC-4 The Release-Day Review Wall (v1.0.0) | `mahinayo1106-inc-4-ci-reviews-throttled` | `sha256:37e4c8a1370473173a6bd5f02528c961b7869afb40b26f041fceb6f614c81452` | **admitted**, 6/6 checks | 2026-12-10 01:16:03 | `01a25d85-8fc3-77bb-8d3a-d8dbf3b40d32` |
 
 ## What the six checks established for each incident
 
@@ -49,3 +49,7 @@ admitted ✓, sealed halves complete ✓.
   both were replaced by this world and these four incidents. They show "re-check needed" against
   the new world and are not part of the submission.
 - 2026-12-10 01:05 UTC: world 2.0.0 saved; four incidents saved and admitted on their first check.
+- 2026-12-10 01:31 UTC: INC-1 and INC-2 v1.1.0. The fix actions' titles named the answer in the
+  pre-run preview, so each now sits among plausible wrong choices (three policy fields, two API
+  versions). Both re-admitted on their first check; v1.0.0 (hashes `98e5070a…`, `e93683c3…`) is
+  superseded.
