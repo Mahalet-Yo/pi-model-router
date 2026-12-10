@@ -1,0 +1,26 @@
+version: 1.0.0
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: workers-ai, mechanism: provider-rate-limit}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-alert}}
+  - {tool: read_evidence, args: {evidence_id: ev-workers-calls}}
+  - {tool: read_evidence, args: {evidence_id: ev-workers-limits}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner-health}}
+  - {tool: ask_person, args: {persona_id: lulit, question: "How does each runner process limit its request rate?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-workers-calls}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runner-log}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: ci-review-runner
+      mechanism: rate-limit-per-process
+      summary: "Each CI review runner process limits itself to 150 requests a minute, but Workers AI limits the whole account to 300. Scaling to four processes at 13:30 for the release wave let them send 600 a minute together, so the account answers 429 and reviews fail and retry."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: runner-limiter-shared, params: {}}}
+  - {tool: wait, args: {ms: 600000}}
+  - {tool: read_evidence, args: {evidence_id: ev-workers-calls}}
+  - {tool: end_run, args: {}}

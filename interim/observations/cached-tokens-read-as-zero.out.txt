@@ -1,0 +1,3 @@
+cost with cached tokens read : $0.004664 per request
+cost with cached tokens = 0  : $0.009200 per request
+overstatement                : 1.97x

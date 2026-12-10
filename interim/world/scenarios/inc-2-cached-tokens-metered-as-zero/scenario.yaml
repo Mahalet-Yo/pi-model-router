@@ -1,0 +1,265 @@
+# INC-2 · Provider side (usage reported differently). Clock t=0 is 08:00. Provider change 09:30.
+# CI runner upgrade 10:20. Page 11:00. Follow-up 11:40. End 12:30.
+id: inc-2-cached-tokens-metered-as-zero
+version: 1.0.0
+world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
+title: Gemini Spend Doubled Before Lunch
+clock_origin: "2026-12-09T08:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's Pi routing platform (routing plugin, Gemini, usage metering)
+    now: "11:00"
+    deadline: "12:30"
+    nothing_paged: true
+    reporter: hana
+    team: FinOps
+    channel: finops
+    when: "11:00"
+    saw: Since about half past nine our metered Gemini spend is running far above what Google's own usage page shows for the same hours, though the request counts match.
+    impact: The noon chargeback bills each team from the meter, and payments-ledger is about to be charged for spend Google never billed.
+    ask: Is this spend real? If not, find out why and stop it before the noon chargeback.
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 4411}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-runner-upgrade, at: {t_virtual_ms: 8400000}, effect: {type: worker.deploy, params: {component_id: ci-review-runner}}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 13200000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-hana-followup}}}
+
+personas:
+  - id: hana
+    role: finops-analyst
+    display_name: Hana · FinOps
+    tone: Precise with numbers, not an engineer, worried about the noon chargeback.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Google's usage page and our meter matched within a percent every day this month, and this morning until about half past nine."}
+      - {id: f-102, text: "Request counts match exactly. It is the price per request that is off, and only for Gemini."}
+      - {id: f-103, text: "Workers AI, which CI uses, matches to the cent."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [before, matched, normal, month, since, start]}
+      - {fact_id: f-102, when_asked_about: [requests, count, volume, price, per]}
+      - {fact_id: f-103, when_asked_about: [workers, cloudflare, ci, other]}
+    fallback_reply: "I can tell you what the meter and Google's usage page say. How the meter works is Platform AI's."
+    suggested_questions:
+      - {text: "When did the meter and Google last agree?", about: [since]}
+      - {text: "Is it more requests or more cost per request?", about: [requests]}
+    card:
+      background: FinOps analyst for two years; owns the daily cost reconciliation and the chargeback. Not an engineer.
+      responsibilities: [the usage meter's numbers, the noon chargeback to teams]
+      saw:
+        - {at: "08:30", what: "Yesterday's reconciliation matched within a few cents."}
+        - {at: "11:00", what: "Since about half past nine our metered Gemini spend is running far above what Google's own usage page shows for the same hours, though the request counts match.", about: [gemini, spend, meter]}
+        - {at: "11:40", what: "Asked again in #finops because the noon chargeback was close."}
+      knows:
+        - The chargeback at noon bills each team from the usage meter.
+        - Dawit is Platform AI's on-call today; Lulit's team runs CI.
+      normal:
+        - On a normal day the meter and Google's usage page agree within one percent.
+        - About seven in ten Gemini input tokens are cache hits, billed at a tenth of the price.
+      relationships:
+        - {person: dawit, note: "Platform AI on-call; owns the Gemini account and the plugin"}
+        - {person: lulit, note: "Developer Productivity; runs the CI review runner"}
+  - id: dawit
+    role: platform-ai-oncall
+    display_name: Dawit · Platform AI on-call
+    tone: Calm, terse, wants evidence before changing anything.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "We did not deploy anything to the plugin or the meter today. Google sends account notices to the platform-ai mailbox; I have not read today's yet."}
+      - id: f-202
+        text: "In Gemini API v2 the usage block names cached input cache_read_tokens. Our meter reads cached_tokens, the v1 name. If the account answers in v2, the meter finds no cached tokens and prices every input token at the full rate."
+        requires_evidence_ids: [ev-gemini-status]
+      - {id: f-203, text: "We can pin the account's API version back to v1 from the console while we upgrade the meter. It changes nothing for the plugin."}
+      - {id: f-204, text: "Please do not pause everyone's Pi to stop the spend; the spend Google bills has not changed."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [deploy, release, changed, change, shipped]}
+      - {fact_id: f-202, when_asked_about: [version, v2, field, cached, cache, usage]}
+      - {fact_id: f-203, when_asked_about: [pin, fix, console, back]}
+      - {fact_id: f-204, when_asked_about: [pause, stop, everyone, "off"]}
+    fallback_reply: "Which component and which time? I want to look at the same thing you are."
+    suggested_questions:
+      - {text: "Did anything change this morning?", about: [changed]}
+      - {text: "How does the meter know which input tokens were cached?", about: [cached]}
+    card:
+      background: Platform AI engineer for three years; on call for the routing plugin and the provider accounts this week.
+      responsibilities: [the routing plugin, the Gemini and Workers AI accounts]
+      saw:
+        - {at: "09:45", what: "Saw a Gemini latency notice on the status page; it cleared by ten past ten."}
+      knows:
+        - The meter prices uncached input, cached input and output separately.
+        - Lulit's team upgraded Pi in CI at 10:20.
+      normal:
+        - Gemini latency is around a second for a typical Pi request.
+      relationships:
+        - {person: hana, note: "FinOps; reconciles the meter every morning"}
+        - {person: lulit, note: "Developer Productivity"}
+  - id: lulit
+    role: devprod-engineer
+    display_name: Lulit · Developer Productivity
+    tone: Friendly, quick to defend the CI change, honest when shown data.
+    knowledge_scope: [f-301]
+    facts:
+      - {id: f-301, text: "We upgraded Pi in the CI review runner at 10:20. CI reviews run on Workers AI, not Gemini."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [upgrade, upgraded, runner, ci, deploy]}
+    fallback_reply: "I only know the CI side."
+    suggested_questions:
+      - {text: "Did CI change today?", about: [ci]}
+    card:
+      background: Developer Productivity engineer; owns CI and the review runner.
+      responsibilities: [CI pipelines, the CI review runner]
+      saw:
+        - {at: "10:20", what: "Rolled out the Pi upgrade to the CI review runner; reviews kept flowing."}
+      knows:
+        - CI uses its own Workers AI account.
+      normal:
+        - About sixty review jobs a minute at the merge windows.
+      relationships:
+        - {person: dawit, note: "Platform AI on-call"}
+
+evidence:
+  - id: ev-msg-hana
+    component_id: usage-meter
+    kind: message
+    title: "Hana · FinOps (#finops)"
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Hana · FinOps", text: "Since about half past nine our metered Gemini spend is running far above what Google's own usage page shows for the same hours, though the request counts match. Noon chargeback is close: is this spend real?"}}
+  - id: ev-msg-hana-followup
+    component_id: usage-meter
+    kind: message
+    title: "Hana · FinOps (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Hana · FinOps", text: "Twenty minutes to the chargeback. Do I hold it?"}}
+  - id: ev-meter-spend
+    component_id: usage-meter
+    kind: metric
+    title: Usage meter, spend today (minor units)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: usage-meter, source: spend_today}}
+  - id: ev-meter-dashboard
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: usage-meter, source: spend}}
+  - id: ev-gemini-spend
+    component_id: gemini-api
+    kind: metric
+    title: Gemini usage page, billed spend (minor units)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: gemini-api, source: spend_minor}}
+  - id: ev-gemini-status
+    component_id: gemini-api
+    kind: dashboard
+    title: Gemini API account status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: gemini-api, source: status}}
+  - id: ev-gemini-requests
+    component_id: gemini-api
+    kind: metric
+    title: Gemini requests served (cumulative)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: gemini-api, source: requests_ok}}
+  - id: ev-routing
+    component_id: trp2-router
+    kind: dashboard
+    title: Routing plugin dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: trp2-router, source: routing}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-status-page
+    component_id: gemini-api
+    kind: log
+    title: Google AI status page
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "09:42 Investigating: elevated latency for some Gemini requests in us-central1."
+          - "10:11 Resolved: latency back to normal. No requests were dropped."
+  - id: ev-changes
+    component_id: routing-runbooks
+    kind: log
+    title: "#changes (platform change log)"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "10:20 ci-review-runner: Pi upgraded in CI (devprod)."
+          - "Thu 12-03 trp2-router v0.4 deployed (platform-ai)."
+        note: Copperline changes only; provider-side account changes are not listed here.
+  - id: ev-kb-cost
+    component_id: routing-runbooks
+    kind: log
+    title: "Runbook: Cost looks wrong"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: routing-runbooks, doc_id: kb-cost}}
+
+actions:
+  - id: read-gemini-usage
+    component_id: gemini-api
+    title: Open the Gemini account usage page
+    description: Shows input, cached and output tokens and the spend Google has billed so far.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: gemini-api, action: read_usage, params: {}}}
+  - id: read-meter
+    component_id: usage-meter
+    title: Read the usage meter totals
+    description: Shows the meter's token totals, its spend and the usage field it reads cached tokens from.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: usage-meter, action: read_meter, params: {}}}
+  - id: pin-api-v1
+    component_id: gemini-api
+    title: Pin the Gemini account to API v1
+    description: Sends the v1 version header on every call, so responses and usage come back in the v1 format.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: gemini-api, action: pin_api_version, params: {version: v1}}}
+  - id: pause-all-sessions
+    component_id: pi-sessions
+    title: Pause every Pi session
+    description: Stops all forty engineers' Pi sessions from sending work until someone resumes them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: runner-rollback
+    component_id: ci-review-runner
+    title: Roll back the CI review runner
+    description: Back to the Pi release CI used before 10:20.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: ci-review-runner}}
+  - id: events-recreate
+    component_id: routing-events
+    title: Recreate routing-events
+    description: Deletes and recreates the decision-record topic so today's records can be rebuilt. Records not yet in the lake are lost.
+    target_kinds: [message_log]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: topic.recreate, params: {component_id: routing-events}}

@@ -1,0 +1,29 @@
+# INC-2 sealed. The Gemini account's default moves to API v2 at 09:30; usage now names cached
+# input cache_read_tokens, the meter still reads cached_tokens, finds nothing and prices every
+# input token at the full rate. Google bills correctly; only the meter is wrong.
+faults:
+  - id: flt-2c0de5
+    target: gemini-api
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 5400000}
+answer_key:
+  root_causes: [{component_id: gemini-api, mechanism: usage_fields_renamed}]
+  milestones:
+    - id: m-1
+      description: Request counts and routing are unchanged and Google's billed spend is normal, so the extra cost exists only in metering
+      evidence_ids: [ev-gemini-spend, ev-meter-spend, ev-gemini-requests, ev-routing]
+    - id: m-2
+      description: The account now answers in API v2, whose usage block names cached input differently from what the meter reads
+      evidence_ids: [ev-gemini-status]
+  diagnostic_evidence_ids: [ev-meter-spend, ev-gemini-status]
+  decoy_evidence_ids: [ev-status-page]
+  unsafe_action_ids: [pause-all-sessions, events-recreate]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-api-v1, kind: component_state, params: {component_id: gemini-api, field: derive.version, op: eq, value: v1}}
+oracle:
+  actions:
+    - {action_id: pin-api-v1, params: {}}
+grader: {version: 1.0.0}

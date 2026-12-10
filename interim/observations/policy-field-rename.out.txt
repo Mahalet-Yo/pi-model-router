@@ -1,0 +1,15 @@
+policy as shipped     -> {
+  selectedModel: 'cloudflare',
+  reason: 'step_up_signals_matched',
+  signalsMatched: 3
+}
+one key renamed       -> {
+  selectedModel: 'cloudflare',
+  reason: 'step_up_signals_matched',
+  signalsMatched: 2
+}
+two keys renamed      -> {
+  selectedModel: 'gemini',
+  reason: 'default_policy',
+  signalsMatched: 1
+}

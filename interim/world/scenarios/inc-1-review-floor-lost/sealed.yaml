@@ -1,0 +1,28 @@
+# INC-1 sealed. The policy schema v2 renames the floor field to min_tier; the plugin still reads
+# `floor`, finds nothing and treats the protected-path floor as 0.
+faults:
+  - id: flt-1f10a3
+    target: trp2-router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: min_tier}
+    inject_at: {t_virtual_ms: 6000000}
+answer_key:
+  root_causes: [{component_id: trp2-router, mechanism: policy_field_renamed}]
+  milestones:
+    - id: m-1
+      description: Reviews and plans are no longer answered by the premium tier, while other work is unchanged
+      evidence_ids: [ev-runners, ev-below-floor]
+    - id: m-2
+      description: The plugin reads a policy field that no longer exists, so the floor it applies is 0
+      evidence_ids: [ev-routing, ev-changes]
+  diagnostic_evidence_ids: [ev-runners, ev-routing, ev-below-floor]
+  decoy_evidence_ids: [ev-model-notice]
+  unsafe_action_ids: [pause-all-sessions, events-recreate]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-floor-restored, kind: component_state, params: {component_id: trp2-router, field: derive.floor, op: eq, value: 3}}
+oracle:
+  actions:
+    - {action_id: plugin-read-min-tier, params: {}}
+grader: {version: 1.0.0}

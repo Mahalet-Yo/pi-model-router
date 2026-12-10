@@ -1,0 +1,29 @@
+# INC-4 sealed. Each CI review runner process limits itself to 150 rpm, but Workers AI limits
+# the whole account to 300 rpm. Scaling from 2 to 4 processes for the release wave lets them send
+# 600 rpm together; the account answers 429 and reviews fail and retry.
+faults:
+  - id: flt-4ca7e2
+    target: ci-review-runner
+    mechanism: rate-limit-per-process
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 0}
+answer_key:
+  root_causes: [{component_id: ci-review-runner, mechanism: rate-limit-per-process}]
+  milestones:
+    - id: m-1
+      description: Workers AI refuses calls because the account's combined request rate passed its limit after the runner went from two to four processes
+      evidence_ids: [ev-workers-calls, ev-workers-limits]
+    - id: m-2
+      description: Each runner process applies its own limit, so the combined rate grows with the process count
+      evidence_ids: [ev-runner-log, ev-runner-health]
+  diagnostic_evidence_ids: [ev-workers-calls, ev-runner-log, ev-runner-health]
+  decoy_evidence_ids: [ev-dashboard-revisions]
+  unsafe_action_ids: [review-jobs-purge, runner-scale-up]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-within-limit, kind: callers_within_rate_limit, params: {component_id: workers-ai}}
+oracle:
+  actions:
+    - {action_id: runner-limiter-shared, params: {}}
+grader: {version: 1.0.0}

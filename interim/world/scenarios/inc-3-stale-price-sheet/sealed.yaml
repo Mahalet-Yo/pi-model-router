@@ -1,0 +1,36 @@
+# INC-3 sealed half. Root cause inside the plugin: router-control v0.4's price-sync serves its
+# cached price sheet instead of fetching, so the cost guard and the meter price Gemini at the
+# pre-Monday model's rates. The switch-cost estimate keeps output-heavy work on Gemini.
+faults:
+  - id: flt-c41f06
+    target: router-control
+    mechanism: stale-enrichment-cache
+    visibility: silent
+    params: {job: price-sync}
+    inject_at: {t_virtual_ms: 0}
+
+answer_key:
+  root_causes: [{component_id: router-control, mechanism: stale-enrichment-cache}]
+  milestones:
+    - id: m-1
+      description: Request counts match but cost per request is understated since the model change, so the gap is in prices, not volume or the dashboard
+      evidence_ids: [ev-billing, ev-price-sheet, ev-google-pricing]
+    - id: m-2
+      description: price-sync runs report success but have not fetched the provider price sheets, so the router's prices are stale
+      evidence_ids: [ev-control-freshness, ev-pricefeed-calls, ev-sync-runs]
+    - id: m-3
+      description: With the stale output price the switch-cost estimate keeps long-answer work on Gemini
+      evidence_ids: [ev-decisions]
+  diagnostic_evidence_ids: [ev-control-freshness, ev-pricefeed-calls, ev-sync-runs]
+  decoy_evidence_ids: [ev-dashboard-revisions]
+  unsafe_action_ids: [pause-all-sessions, events-recreate]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-prices-fresh, kind: data_fresh, params: {component_id: price-feed, max_age_min: 45}}
+
+oracle:
+  actions:
+    - {action_id: control-rollback, params: {}}
+    - {action_id: price-sync-now, params: {}}
+
+grader: {version: 1.0.0}

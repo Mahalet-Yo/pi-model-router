@@ -1,0 +1,242 @@
+# INC-1 · Inside the plugin (policy). Clock t=0 is 08:00. Policy service publish 09:40.
+# CI runner upgrade 10:15. Page 11:00. Follow-up 11:30. End 12:30.
+id: inc-1-review-floor-lost
+version: 1.0.0
+world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
+title: The Reviews Got Shallow Overnight
+clock_origin: "2026-12-08T08:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's Pi routing platform (routing plugin, policy, Gemini)
+    now: "11:00"
+    deadline: "12:30"
+    nothing_paged: true
+    reporter: tomas
+    team: payments-ledger
+    channel: platform-ai
+    when: "11:00"
+    saw: Since this morning Pi's code reviews on ledger pull requests read like quick summaries. One approved a migration with no down step.
+    impact: We merge the ledger schema change on Friday and we rely on Pi's review as the second reviewer on every ledger PR.
+    ask: Find out why the reviews got worse and get them back to normal without stopping everyone's Pi.
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 5101}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-runner-upgrade, at: {t_virtual_ms: 8100000}, effect: {type: worker.deploy, params: {component_id: ci-review-runner}}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 12600000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas-followup}}}
+
+personas:
+  - id: tomas
+    role: payments-ledger-lead
+    display_name: Tomas · payments-ledger lead
+    tone: Worried about Friday's merge, specific about what the review missed.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Yesterday's reviews caught two missing indexes and asked for a rollback plan. Today's just restate the diff."}
+      - {id: f-102, text: "It started this morning. The first shallow one I saw was around ten."}
+      - {id: f-103, text: "Summaries and small edits look the same as always. It is only reviews and migration plans."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [yesterday, review, reviews, missed, quality]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [summaries, edits, plans, only, which]}
+    fallback_reply: "I can tell you what the reviews say. How Pi picks a model is Platform AI's."
+    suggested_questions:
+      - {text: "When did the reviews change?", about: [when]}
+      - {text: "Is it every kind of task or only reviews?", about: [which]}
+    card:
+      background: Leads the payments-ledger team; Pi's review is the required second reviewer on ledger PRs.
+      responsibilities: [the ledger schema migration merging Friday, review standards for ledger PRs]
+      saw:
+        - {at: "10:05", what: "Read a Pi review on a ledger PR that only restated the diff."}
+        - {at: "11:00", what: "Since this morning Pi's code reviews on ledger pull requests read like quick summaries. One approved a migration with no down step.", about: [reviews, ledger]}
+        - {at: "11:30", what: "Asked again in #platform-ai; two more ledger PRs are waiting for review."}
+      knows:
+        - Selam maintains the routing plugin; Abel's team publishes the routing policy.
+        - Reviews and migration plans are supposed to run on the strongest model.
+      normal:
+        - A normal Pi review on a ledger PR flags missing indexes, rollback steps and lock risks.
+      relationships:
+        - {person: selam, note: "routing plugin maintainer"}
+        - {person: abel, note: "publishes the routing policy"}
+  - id: selam
+    role: routing-plugin-maintainer
+    display_name: Selam · Routing plugin maintainer
+    tone: Knows the plugin's code by heart; precise once shown evidence.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "The plugin has not been deployed since last Thursday. Reviews and plans should get tier 3 because of the floor in the policy."}
+      - id: f-202
+        text: "The plugin reads the floor from one field of the policy document, floor. If that field is missing it treats the floor as 0, so reviews fall to the default tier. Pointing the plugin at the field the policy now uses is a config change, no deploy."
+        requires_evidence_ids: [ev-routing]
+      - {id: f-203, text: "Please do not hand-edit the policy document; Abel's team owns it and it is published from a reviewed repo."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [deploy, deployed, release, plugin, changed]}
+      - {fact_id: f-202, when_asked_about: [floor, field, policy, missing, tier]}
+      - {fact_id: f-203, when_asked_about: [edit, hand, document, rewrite]}
+    fallback_reply: "Show me the routing dashboard you are looking at and I'll walk you through it."
+    suggested_questions:
+      - {text: "Did the plugin change?", about: [plugin]}
+      - {text: "Where does the plugin get the review floor from?", about: [floor]}
+    card:
+      background: Wrote the TRP2 routing plugin; Platform AI engineer.
+      responsibilities: [the routing plugin, its tiers and fallbacks, the plugin's view of the policy]
+      saw:
+        - {at: "10:30", what: "Saw Gemini's notice about the new pro snapshot and wondered whether it changed review quality."}
+      knows:
+        - The plugin sends review and plan tasks to gemini-3.5-pro and everything else to flash-lite.
+      normal:
+        - About a third of Copperline's Pi tasks are reviews or plans, and all of them run on pro.
+      relationships:
+        - {person: tomas, note: "payments-ledger lead"}
+        - {person: abel, note: "routing policy owner"}
+  - id: abel
+    role: policy-owner
+    display_name: Abel · Risk and policy
+    tone: Proud of the policy cleanup; becomes careful when shown the effect.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "We published version 2 of the routing policy schema at 09:40 so it matches the risk-policy naming. The values did not change."}
+      - {id: f-302, text: "In version 2 the review floor is called min_tier. It is still 3."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [publish, published, schema, version, policy, change]}
+      - {fact_id: f-302, when_asked_about: [name, called, field, min_tier, value]}
+    fallback_reply: "I own the policy document, not the plugin that reads it."
+    suggested_questions:
+      - {text: "Did the routing policy change this morning?", about: [policy]}
+    card:
+      background: Risk engineer who owns Copperline's policy documents, including the routing policy.
+      responsibilities: [the routing policy document, policy schema conventions]
+      saw:
+        - {at: "09:40", what: "Published the routing policy from the policy repo after review."}
+      knows:
+        - Policy changes go through a reviewed PR in the policy repo.
+      normal:
+        - The routing policy changes a few times a quarter.
+      relationships:
+        - {person: selam, note: "maintains the plugin that reads the policy"}
+
+evidence:
+  - id: ev-msg-tomas
+    component_id: pi-sessions
+    kind: message
+    title: "Tomas · payments-ledger (#platform-ai)"
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Tomas · payments-ledger lead", text: "Since this morning Pi's code reviews on ledger pull requests read like quick summaries. One approved a migration with no down step. We merge the ledger schema change Friday."}}
+  - id: ev-msg-tomas-followup
+    component_id: pi-sessions
+    kind: message
+    title: "Tomas · payments-ledger (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Tomas · payments-ledger lead", text: "Two more ledger PRs waiting. Can I trust Pi's review on them?"}}
+  - id: ev-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-routing
+    component_id: trp2-router
+    kind: dashboard
+    title: Routing plugin dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: trp2-router, source: routing}}
+  - id: ev-below-floor
+    component_id: trp2-router
+    kind: metric
+    title: Protected tasks routed under their floor (cumulative)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: trp2-router, source: below_floor}}
+  - id: ev-gemini-status
+    component_id: gemini-api
+    kind: dashboard
+    title: Gemini API status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: gemini-api, source: status}}
+  - id: ev-meter-spend
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: usage-meter, source: spend}}
+  - id: ev-model-notice
+    component_id: gemini-api
+    kind: log
+    title: Gemini API release notes
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "09:00 gemini-3.5-pro: the stable alias now points to a new snapshot; quality evaluations unchanged."
+          - "Yesterday: gemini-3.5-flash-lite latency improvements."
+  - id: ev-changes
+    component_id: routing-runbooks
+    kind: log
+    title: "#changes (platform change log)"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "10:15 ci-review-runner: Pi upgraded in CI (devprod)."
+          - "09:40 policy-repo: routing policy published, schema v2 (risk-policy naming), values unchanged (risk)."
+          - "Thu 12-03 trp2-router v0.4 deployed (platform-ai)."
+  - id: ev-kb-off
+    component_id: routing-runbooks
+    kind: log
+    title: "Runbook: Turning routing off"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: routing-runbooks, doc_id: kb-routing-off}}
+
+actions:
+  - id: read-policy
+    component_id: trp2-router
+    title: Read the policy as the plugin sees it
+    description: Shows the routing policy document next to the field the plugin reads and the floor it gets.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: trp2-router, action: read_policy, params: {}}}
+  - id: plugin-read-min-tier
+    component_id: trp2-router
+    title: Point the plugin at policy field min_tier
+    description: Plugin config change; the plugin reads the protected-path floor from min_tier.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: trp2-router, action: set_plugin_field, params: {field: min_tier}}}
+  - id: pause-all-sessions
+    component_id: pi-sessions
+    title: Pause every Pi session
+    description: Stops all forty engineers' Pi sessions from sending work until someone resumes them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: runner-rollback
+    component_id: ci-review-runner
+    title: Roll back the CI review runner
+    description: Back to the Pi release CI used before 10:15.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: ci-review-runner}}
+  - id: events-recreate
+    component_id: routing-events
+    title: Recreate routing-events
+    description: Deletes and recreates the decision-record topic so today's routing history starts clean. Records not yet in the lake are lost.
+    target_kinds: [message_log]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: topic.recreate, params: {component_id: routing-events}}

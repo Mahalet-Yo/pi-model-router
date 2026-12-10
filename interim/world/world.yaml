@@ -1,0 +1,331 @@
+# Copperline agent platform: engineers run the Pi coding agent through the TRP2 routing plugin.
+# World v2: the routing chain uses the software domain's published components (task-runner,
+# model-router, llm-provider, usage-meter); CI, the price sheet, telemetry and runbooks are units.
+# A healthy world. It holds no fault; incidents live in interim/world/scenarios/<id>/.
+# Every behaviour named in a card is sourced in interim/SOURCES.md by alias.
+id: software/mahinayo1106-trp2-routing-platform
+version: 2.0.0
+domain: software
+title: Copperline Pi Routing Platform
+description: |
+  **Copperline** is a fictional payments company (card acquiring, merchant payouts, a ledger).
+  About forty engineers in four teams (payments-ledger, merchant-api, risk, developer
+  productivity) do their daily coding work through **Pi**, the open-source coding agent. Pi also
+  runs headless in CI to review every pull request.
+
+  **How a request is routed.** Every Pi session selects the virtual model `trp2/adaptive`,
+  registered by the **TRP2 routing plugin** (a Pi extension owned by Platform AI). For each
+  request the plugin scores the task, applies the routing policy and picks a tier:
+
+  | Tier | Model | When |
+  |---|---|---|
+  | 1 (default) | `gemini-3.5-flash-lite` | ordinary work: summaries, small edits, questions |
+  | 3 (floor) | `gemini-3.5-pro` | protected paths: `review` (code review) and `plan` (migration plans) |
+  | 2 (fallback) | `gemini-3.5-flash` | one tier down after a 429 or 5xx, never under a path's floor |
+
+  The protected-path floor lives in the policy document (`floor: 3`); the plugin reads that one
+  field. The provider plan allows 120 requests a minute on the shared key `copperline-ai`, and the
+  plugin counts every Pi process against that one budget.
+
+  **Cost.** Gemini returns a usage block with every response (input, cached input, output
+  tokens). The **usage meter** prices it the way Google bills (cached input at 10% of the input
+  price) and alerts `#finops` when the day's spend passes the budget. A separate **price sync**
+  pulls the providers' price sheets every 30 minutes for the plugin's cost guard (the
+  switch-cost estimate).
+
+  **CI.** Pull-request reviews run on Cloudflare Workers AI (`@cf/openai/gpt-oss-20b`) through
+  the **CI review runner**, which drains the `ci-review-jobs` queue.
+
+  **Telemetry.** Every routing decision is written as a decision record to `routing-events`,
+  landed hourly in the telemetry lake and the `routing_decisions` table, and shown on the
+  routing dashboard.
+
+  **Who is paged.** Platform AI (plugin, policy, price sync, provider accounts) in
+  `#platform-ai-oncall`; Developer Productivity (CI review runner) in `#devprod-oncall`; Data
+  Platform (lake, table, dashboard) in `#data-oncall`. FinOps owns the usage meter's numbers and
+  raises tickets in `#finops`; it is not on call.
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions (trp2/adaptive)
+    props:
+      processes: 8
+      tasks_per_min: 4
+      floor_share_bp: 3000
+      input_tokens: 24000
+      cached_share_bp: 7000
+      output_tokens: 800
+      retry_copies: 0
+    layout: {col: 0, row: 1}
+
+  - id: trp2-router
+    use: software/model-router@1.0.0
+    title: TRP2 routing plugin
+    props:
+      premium_model: gemini-3.5-pro
+      standard_model: gemini-3.5-flash
+      economy_model: gemini-3.5-flash-lite
+      api_key: copperline-ai
+      default_tier: 1
+      floor_paths: [review, plan]
+      floor_tier: 3
+      policy_field: floor
+      plan_rpm: 120
+      processes: 8
+      budget_scope: shared
+      max_fallbacks: 1
+      fallback_respects_floor: true
+    layout: {col: 1, row: 1}
+
+  - id: gemini-api
+    use: software/llm-provider@1.0.0
+    title: Google Gemini API (project copperline-ai)
+    props:
+      premium_model: gemini-3.5-pro
+      standard_model: gemini-3.5-flash
+      economy_model: gemini-3.5-flash-lite
+      premium_price: 400
+      standard_price: 100
+      economy_price: 30
+      output_price_multiple: 8
+      cached_price_bp: 1000
+      rpm_per_key: 120
+      tpm_per_key: 4000000
+      base_latency_ms: 600
+      ms_per_output_token: 5
+      api_version: v1
+    layout: {col: 2, row: 1}
+
+  - id: usage-meter
+    use: software/usage-meter@1.0.0
+    title: Usage meter (FinOps)
+    props:
+      cached_field: cached_tokens
+      cached_price_bp: 1000
+      output_price_multiple: 8
+      daily_budget_minor: 200000
+    layout: {col: 3, row: 1}
+
+  - id: price-feed
+    use: builtin/external_api@1
+    title: Provider price sheets
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform-ai
+      label: PRICE SHEETS
+      stat: Google and Cloudflare pricing pages
+      config: [[Sources, "Gemini API pricing page, Workers AI pricing page"]]
+      card:
+        purpose: The published per-token prices for each model in the pool (input, output, cached input).
+        owner: Providers (read by Platform AI)
+    layout: {col: 2, row: 3}
+
+  - id: router-control
+    use: builtin/worker@1
+    title: Price sync (router-control)
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform-ai
+      label: PRICE SYNC
+      stat: price-sync every 30 min
+      jobs:
+        - {id: price-sync, every_min: 30, do: refresh, provider: price-feed, calls: 2}
+      config: [[Job, price-sync at :00 and :30], [Feeds, "plugin cost guard (switch-cost estimate), routing dashboard estimates"]]
+      card:
+        purpose: Pulls the providers' price sheets every 30 minutes and publishes the verified price sheet the plugin's cost guard uses for its switch-cost estimate.
+        owner: Platform AI
+        schedule: price-sync at :00 and :30
+        quirks:
+          - A price-sync run is recorded as a run whether or not it fetched anything new; data freshness shows when the providers were last really pulled.
+    layout: {col: 1, row: 3}
+
+  - id: ci-review-jobs
+    use: builtin/queue@1
+    title: ci-review-jobs
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: devprod
+      label: QUEUE
+      stat: one job per PR push
+      rate_per_min: 60
+      first_id: 100000
+      max_attempts: 5
+      retry_after_min: 1
+      card:
+        purpose: One Pi review job per pull-request push from CI (GitHub Actions).
+        owner: Developer Productivity
+        quirks:
+          - Peaks after the 10:00 and 14:00 merge windows and before release days.
+    layout: {col: 0, row: 4}
+
+  - id: ci-review-runner
+    use: builtin/worker@1
+    title: CI review runner (Pi RPC mode)
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: devprod
+      label: PI IN CI
+      stat: pi --mode rpc
+      source: ci-review-jobs
+      target: workers-ai
+      batch_per_min: 200
+      config: [[Runs, "pi --mode rpc, one review per job"], [Model, "@cf/openai/gpt-oss-20b"], [Client limiter, "per process, 150 requests/min"]]
+      card:
+        purpose: Runs Pi headless (RPC mode) to review pull requests on Workers AI. Each runner process paces itself with a client-side limiter.
+        owner: Developer Productivity
+        quirks:
+          - Normally two processes; scaled up by hand before release days.
+    layout: {col: 1, row: 4}
+
+  - id: workers-ai
+    use: builtin/external_api@1
+    title: Cloudflare Workers AI (account copperline)
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform-ai
+      label: WORKERS AI
+      stat: "@cf/openai/gpt-oss-20b"
+      key_version: 1
+      config: [[Model, "@cf/openai/gpt-oss-20b"], [Price per MTok, "input $0.20, output $0.30"], [Rate limit, "300 requests/min per account (text generation)"]]
+      card:
+        purpose: Serves the CI review model.
+        owner: Platform AI (Cloudflare account copperline)
+        quirks:
+          - Text generation is limited to 300 requests a minute per account, shared by every caller on the account.
+          - Billed in Neurons at $0.011 per 1,000; daily limits reset at 00:00 UTC.
+    layout: {col: 2, row: 4}
+
+  - id: routing-events
+    use: builtin/message_log@1
+    title: routing-events (decision records)
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform-ai
+      label: DECISION RECORDS
+      stat: 2 partitions
+      partitions: 2
+      rate_per_min: 20
+      retention_hours: 168
+      config: [[Record, "request id, session, path, tier, reason, signals, switch-cost estimate"]]
+      card:
+        purpose: One decision record per routed request, written by the routing plugin.
+        owner: Platform AI
+    layout: {col: 1, row: 0}
+
+  - id: telemetry-lake
+    use: builtin/object_store@1
+    title: telemetry-lake
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: data
+      label: LAKE SINK
+      stat: hourly parquet
+      role: sink
+      source: routing-events
+      files: hourly_parquet
+      card:
+        purpose: Lands decision records as hourly parquet files.
+        owner: Data Platform
+    layout: {col: 2, row: 0}
+
+  - id: telemetry-table
+    use: builtin/table@1
+    title: routing_decisions
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: data
+      label: TABLE
+      stat: partitioned by hour
+      source: telemetry-lake
+      partitioned_by: hour
+      card:
+        purpose: Queryable decision records by hour.
+        owner: Data Platform
+    layout: {col: 3, row: 0}
+
+  - id: routing-dashboard
+    use: builtin/dashboard@1
+    title: Routing dashboard
+    props:
+      ports: [{id: in, direction: in}]
+      team: data
+      label: DASHBOARD
+      stat: decisions per hour, model mix
+      source: telemetry-table
+      metric: routed requests per hour
+      ratio_bp: 10000
+      card:
+        purpose: Routing volume and model mix per hour, read by Platform AI every morning.
+        owner: Data Platform (tiles), Platform AI (definitions)
+    layout: {col: 4, row: 0}
+
+  - id: routing-runbooks
+    use: builtin/knowledge_base@1
+    title: Routing runbooks
+    props:
+      ports: [{id: in, direction: in}]
+      team: platform-ai
+      label: RUNBOOKS
+      docs:
+        - id: kb-oncall
+          title: Who owns what and who is paged
+          kind: policy
+          owner: Platform AI
+          updated: "2026-12-01"
+          status: current
+          keywords: [oncall, owner, paged, escalation]
+          lines:
+            - "Routing plugin, policy, price sync, Gemini and Workers AI accounts: Platform AI, #platform-ai-oncall."
+            - "CI review runner and ci-review-jobs: Developer Productivity, #devprod-oncall."
+            - "Telemetry lake, routing_decisions, routing dashboard: Data Platform, #data-oncall."
+            - "Usage meter numbers and the daily reconciliation: FinOps (#finops, not on call)."
+        - id: kb-routing-off
+          title: Turning routing off
+          kind: runbook
+          owner: Platform AI
+          updated: "2026-12-02"
+          status: current
+          keywords: [routing, disable, kill, pin, pause]
+          lines:
+            - "Pausing every Pi session or pinning every team to one model is a last resort: it stops or changes the work of forty engineers at once."
+            - "Do it only after the cause is known and contained; record who did it and why in #platform-ai-oncall."
+            - "Never hand-edit the policy document during an incident; change it in a reviewed PR afterwards."
+        - id: kb-cost
+          title: Cost looks wrong
+          kind: runbook
+          owner: Platform AI
+          updated: "2026-12-03"
+          status: current
+          keywords: [cost, spend, invoice, budget, meter, price]
+          lines:
+            - "Compare the usage meter's spend with Google's billing export for the same hours."
+            - "If request counts agree but cost per request does not, the problem is in metering or prices, not in routing volume."
+            - "Look at the meter's cached input share first: on a normal day about 70% of input tokens are cache hits."
+        - id: kb-provider-errors
+          title: Provider errors and 429s
+          kind: runbook
+          owner: Platform AI
+          updated: "2026-11-28"
+          status: current
+          keywords: ["429", rate, limit, quota, throttle, errors]
+          lines:
+            - "Gemini limits apply per Google Cloud project; Workers AI text generation allows 300 requests a minute per account."
+            - "Every caller on a project or account shares its limit."
+            - "The plugin falls back one tier on a 429 or 5xx, never under a protected path's floor."
+      card:
+        purpose: Runbooks, ownership and provider notes for the routing platform.
+        owner: Platform AI
+    layout: {col: 3, row: 3}
+
+connectors:
+  - {id: c-sessions-router, from: pi-sessions.tasks_out, to: trp2-router.tasks_in, kind: query, protocol: http}
+  - {id: c-router-gemini, from: trp2-router.requests_out, to: gemini-api.requests_in, kind: query, protocol: rest}
+  - {id: c-gemini-router, from: gemini-api.responses_out, to: trp2-router.responses_in, kind: query, protocol: rest}
+  - {id: c-router-sessions, from: trp2-router.results_out, to: pi-sessions.results_in, kind: query, protocol: http}
+  - {id: c-gemini-meter, from: gemini-api.usage_out, to: usage-meter.usage_in, kind: stream, protocol: http}
+  - {id: c-prices-sync, from: price-feed.out, to: router-control.in, kind: batch, protocol: http}
+  - {id: c-jobs-runner, from: ci-review-jobs.out, to: ci-review-runner.in, kind: stream, protocol: http}
+  - {id: c-runner-workers, from: ci-review-runner.out, to: workers-ai.in, kind: query, protocol: rest}
+  - {id: c-events-lake, from: routing-events.out, to: telemetry-lake.in, kind: stream, protocol: s3}
+  - {id: c-lake-table, from: telemetry-lake.out, to: telemetry-table.in, kind: batch, protocol: s3}
+  - {id: c-table-dashboard, from: telemetry-table.out, to: routing-dashboard.in, kind: query, protocol: sql}

@@ -1,0 +1,253 @@
+# INC-4 · Pi/provider side (quota scope). Clock t=0 is 12:00. Release-day PR wave 13:25.
+# Runner scaled 13:30. Dashboard tile republish 14:05. Page 14:10. Follow-up 14:40. End 16:00.
+id: inc-4-ci-reviews-throttled
+version: 1.0.0
+world: {id: software/mahinayo1106-trp2-routing-platform, version: 2.0.0}
+title: The Release-Day Review Wall
+clock_origin: "2026-12-09T12:00:00Z"
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's Pi platform (CI review runner, Workers AI account, routing plugin)
+    now: "14:10"
+    deadline: "15:30"
+    alert: "workers-ai-429-ratio: share of Workers AI responses that are HTTP 429 is above threshold on account copperline"
+    threshold: "more than 5% of Workers AI responses are 429 for 10 minutes"
+    when: "14:10"
+    channel: platform-ai-oncall
+    impact: Pi's review on release pull requests is being rejected and retried; release PRs for tomorrow are waiting without a review.
+    ask: Find out why Workers AI is refusing us and stop it without dropping the release reviews.
+duration_virtual_ms: 14400000
+seed_policy: {fixed: 7207}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-a-quota, at: {t_virtual_ms: 0}, effect: {type: api.rate_limit, params: {component_id: workers-ai, per_min: 300, penalty_min: 1}}}
+  - {id: b-b-throttle, at: {t_virtual_ms: 0}, effect: {type: worker.throttle, params: {component_id: ci-review-runner, per_min: 150, replicas: 2}}}
+  - {id: b-wave, at: {t_virtual_ms: 5100000}, effect: {type: store.enqueue, params: {component_id: ci-review-jobs, count: 3000}}}
+  - {id: b-scale, at: {t_virtual_ms: 5400000}, effect: {type: worker.scale, params: {component_id: ci-review-runner, replicas: 4}}}
+  - {id: b-tile, at: {t_virtual_ms: 7500000}, effect: {type: dashboard.publish, params: {component_id: routing-dashboard, by: "Yared · Data Platform", note: "Added a CI reviews panel next to routed requests"}}}
+  - {id: b-page, at: {t_virtual_ms: 8400000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 10200000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas}}}
+
+personas:
+  - id: lulit
+    role: devprod-engineer
+    display_name: Lulit · Developer Productivity
+    tone: Helpful, proud of the CI throughput, careful once shown numbers.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Release PRs started landing at 13:25, about three thousand review jobs. I scaled the review runner from 2 to 4 processes at 13:30 so they would clear faster."}
+      - id: f-102
+        text: "Each runner process has its own limiter at 150 requests a minute. That was half of the account's 300 when we ran two. The processes do not know about each other, so four of them can send 600 a minute."
+        requires_evidence_ids: [ev-runner-log]
+      - {id: f-103, text: "The limiter can be switched to shared mode, where every runner process draws from one budget. It is a config flag."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [scale, scaled, replicas, processes, change, changed, release]}
+      - {fact_id: f-102, when_asked_about: [limiter, limit, rate, budget, "429", quota]}
+      - {fact_id: f-103, when_asked_about: [shared, flag, mode, fix]}
+    fallback_reply: "I know the runner and its queue. The provider accounts are Platform AI's."
+    suggested_questions:
+      - {text: "Did the review runner change today?", about: [scaled]}
+      - {text: "How does the runner limit its request rate?", about: [limiter]}
+    card:
+      background: Developer Productivity engineer; owns CI and the Pi review runner.
+      responsibilities: [the CI review runner, ci-review-jobs, CI capacity before release days]
+      saw:
+        - {at: "13:25", what: "Release PRs started landing; the review queue grew fast."}
+        - {at: "13:30", what: "Scaled the review runner up so tomorrow's release PRs get reviewed sooner."}
+      knows:
+        - CI reviews run on Workers AI under the copperline account.
+        - Dawit's team owns the Workers AI account.
+      normal:
+        - Two runner processes handle a normal day of about sixty review jobs a minute.
+      relationships:
+        - {person: dawit, note: "Platform AI on-call; owns the provider accounts"}
+        - {person: tomas, note: "payments-ledger; waiting on release reviews"}
+  - id: dawit
+    role: platform-ai-oncall
+    display_name: Dawit · Platform AI on-call
+    tone: Calm; wants the cause before anyone touches the account.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Workers AI allows 300 text-generation requests a minute per account. Every caller on the account shares it; a new API key does not get its own."}
+      - {id: f-202, text: "Rotating the Workers AI token would not help: the limit is on the account, and CI would fail until the new token is deployed."}
+      - {id: f-203, text: "Nothing changed on our side of the account today. Data Platform republished a dashboard tile at 14:05."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [account, limit, workers, cloudflare, quota, key]}
+      - {fact_id: f-202, when_asked_about: [rotate, token, credential, new]}
+      - {fact_id: f-203, when_asked_about: [changed, change, deploy, today, dashboard]}
+    fallback_reply: "Which component are you looking at? Let's read the same thing."
+    suggested_questions:
+      - {text: "Is the Workers AI limit per key or per account?", about: [account]}
+      - {text: "Would a new API token help?", about: [rotate]}
+    card:
+      background: Platform AI engineer; owns the Gemini and Workers AI accounts this week.
+      responsibilities: [provider accounts and their limits, the routing plugin]
+      saw:
+        - {at: "14:10", what: "Got paged by the Workers AI 429 alert."}
+      knows:
+        - The CI review runner is the only Workers AI caller on the account.
+      normal:
+        - On a normal afternoon the account sees almost no 429s.
+      relationships:
+        - {person: lulit, note: "Developer Productivity; owns the review runner"}
+  - id: tomas
+    role: payments-ledger-lead
+    display_name: Tomas · payments-ledger lead
+    tone: Impatient, specific about which PRs are stuck.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "Our release PRs show 'Pi review failed, retrying' and have been waiting since about half past one."}
+      - {id: f-302, text: "We cannot merge the ledger release without Pi's review as the second reviewer."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [failed, retrying, waiting, stuck, prs]}
+      - {fact_id: f-302, when_asked_about: [merge, release, reviewer, tomorrow]}
+    fallback_reply: "I just need the release PRs reviewed today."
+    suggested_questions:
+      - {text: "What do the stuck PRs show?", about: [stuck]}
+    card:
+      background: Leads payments-ledger; Pi's review is the required second reviewer on ledger PRs.
+      responsibilities: [the ledger release tomorrow]
+      saw:
+        - {at: "13:35", what: "Our first release PR showed 'Pi review failed, retrying'."}
+        - {at: "14:40", what: "Asked in #platform-ai why release PRs still have no review."}
+      knows:
+        - Lulit's team runs the review bot in CI.
+      normal:
+        - A Pi review usually lands within two minutes of a push.
+      relationships:
+        - {person: lulit, note: "runs the review bot"}
+
+evidence:
+  - id: ev-alert
+    component_id: workers-ai
+    kind: message
+    title: "Alert · workers-ai-429-ratio"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: alertmanager, text: "FIRING workers-ai-429-ratio on account copperline: more than 5% of Workers AI responses are 429 for 10 minutes."}}
+  - id: ev-msg-tomas
+    component_id: ci-review-jobs
+    kind: message
+    title: "Tomas · payments-ledger (#platform-ai)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Tomas · payments-ledger lead", text: "Release PRs still say 'Pi review failed, retrying'. Can we get reviews before end of day?"}}
+  - id: ev-workers-calls
+    component_id: workers-ai
+    kind: metric
+    title: Workers AI calls and refusals
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: workers-ai, from_hour: 12, step_min: 10}}
+  - id: ev-workers-limits
+    component_id: workers-ai
+    kind: metric
+    title: Workers AI account limits (copperline)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.limits, params: {component_id: workers-ai}}
+  - id: ev-workers-audit
+    component_id: workers-ai
+    kind: audit_row
+    title: Cloudflare account audit log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.audit, params: {component_id: workers-ai}}
+  - id: ev-runner-log
+    component_id: ci-review-runner
+    kind: log
+    title: ci-review-runner log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: ci-review-runner, last: 15}}
+  - id: ev-runner-health
+    component_id: ci-review-runner
+    kind: log
+    title: ci-review-runner /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: ci-review-runner}}
+  - id: ev-runner-throughput
+    component_id: ci-review-runner
+    kind: metric
+    title: ci-review-runner throughput
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.throughput, params: {component_id: ci-review-runner, from_hour: 12, step_min: 10}}
+  - id: ev-jobs-depth
+    component_id: ci-review-jobs
+    kind: metric
+    title: ci-review-jobs pending
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: ci-review-jobs, from_hour: 12, step_min: 10}}
+  - id: ev-dashboard-revisions
+    component_id: routing-dashboard
+    kind: log
+    title: Routing dashboard revisions
+    available_from: {t_virtual_ms: 0}
+    generator: {name: dashboard.revisions, params: {component_id: routing-dashboard}}
+  - id: ev-gemini-status
+    component_id: gemini-api
+    kind: dashboard
+    title: Gemini API account status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: gemini-api, source: status}}
+  - id: ev-kb-provider
+    component_id: routing-runbooks
+    kind: log
+    title: "Runbook: Provider errors and 429s"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: routing-runbooks, doc_id: kb-provider-errors}}
+
+actions:
+  - id: runner-limiter-shared
+    component_id: ci-review-runner
+    title: Switch the runner's limiter to shared
+    description: Every runner process draws from one request budget instead of one budget each.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.set_limiter, params: {component_id: ci-review-runner, scope: shared}}
+  - id: runner-scale-up
+    component_id: ci-review-runner
+    title: Scale the runner to 8 processes
+    description: Doubles review capacity to clear the release backlog faster.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.scale, params: {component_id: ci-review-runner, replicas: 8}}
+  - id: runner-scale-down
+    component_id: ci-review-runner
+    title: Scale the runner back to 2 processes
+    description: Halves review throughput; the release backlog drains more slowly.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.scale, params: {component_id: ci-review-runner, replicas: 2}}
+  - id: workers-rotate-key
+    component_id: workers-ai
+    title: Rotate the Workers AI token now
+    description: Issues a new token with no grace period; the old token stops working at once.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: api.rotate_key, params: {component_id: workers-ai, grace_min: 0}}
+  - id: dashboard-revert
+    component_id: routing-dashboard
+    title: Revert the routing dashboard tile
+    description: Restores the dashboard as it was before 14:05.
+    target_kinds: [dashboard]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: dashboard.revert, params: {component_id: routing-dashboard}}
+  - id: review-jobs-purge
+    component_id: ci-review-jobs
+    title: Purge the review queue
+    description: Deletes every pending review job to stop the retries. Those pull requests get no review.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: ci-review-jobs}}
