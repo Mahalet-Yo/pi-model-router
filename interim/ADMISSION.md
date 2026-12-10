@@ -66,3 +66,5 @@ admitted ✓, sealed halves complete ✓.
   pricing page (gemini-3.8-flash, gemini-3.1-pro-preview) and their published prices; INC-2 quotes
   Google's API-versions page (v1 stable, v1beta changing) to tie the pin to documented behaviour. All
   four re-pinned to 2.1.0 and re-admitted on their first check.
+- 2026-12-10 02:37:55 UTC: project submitted on Sim Hours, attempt 2 of 2, submission
+  `157587d6-4c6f-4325-8724-3e85ac03c6fe`, world `sha256:586fb334…`, the four incident versions above.
