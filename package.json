@@ -1,0 +1,21 @@
+{
+  "name": "pi-model-router",
+  "version": "1.0.0",
+  "description": "Model-routing plugin for the Pi coding agent (TRP2 Week 1), with the interim Sim Hours world of routing failures",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "pi",
+    "llm",
+    "routing",
+    "sim-hours"
+  ],
+  "author": "Mahlet (Mahalet-Yo)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

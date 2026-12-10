@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "default_model": "gemini",
+  "models": {
+    "gemini": {
+      "provider": "google",
+      "id": "gemini-3.5-flash-lite"
+    },
+    "cloudflare": {
+      "provider": "cloudflare-workers-ai",
+      "id": "@cf/openai/gpt-oss-20b"
+    }
+  },
+  "step_up": {
+    "target_model": "cloudflare",
+    "signals": {
+      "complexity_score_min": 0.7,
+      "tool_calls_min": 3,
+      "failed_attempts_min": 1
+    },
+    "minimum_signals": 2
+  },
+  "step_down": {
+    "target_model": "gemini",
+    "conditions": {
+      "new_independent_task": true,
+      "complexity_score_max": 0.3,
+      "previous_attempt_succeeded": true
+    }
+  },
+  "cost_guard": {
+    "enabled": true,
+    "require_verified_pricing": true
+  }
+}
