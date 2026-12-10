@@ -53,3 +53,5 @@ admitted ✓, sealed halves complete ✓.
   pre-run preview, so each now sits among plausible wrong choices (three policy fields, two API
   versions). Both re-admitted on their first check; v1.0.0 (hashes `98e5070a…`, `e93683c3…`) is
   superseded.
+- 2026-12-10 01:46:53 UTC: project submitted on Sim Hours (attempt 1, on time), submission
+  `2ab7e9c5-d4f3-4f53-bb34-9fac33d3bbee`, with the four incidents at the hashes above.

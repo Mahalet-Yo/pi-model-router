@@ -22,7 +22,7 @@ interim/
   world/world.yaml              the Sim Hours world (v2) loaded into the project
   world/scenarios/<id>/         each incident: scenario.yaml (public), sealed.yaml, rubric.yaml
   ADMISSION.md                  each incident's admission result and date
-  PLAYS.md                      our play and the baseline agent's play, with debrief scores
+  PLAYS.md                      baseline plays from admission; why author play was not possible
   SOURCES.md                    every mechanism by alias: documented or observed, with references
   observations/                 small scripts run against this plugin's code, with their output
 .pi/skills/                     the Sim Hours authoring skills (world and scenario author)
