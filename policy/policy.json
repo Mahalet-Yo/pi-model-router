@@ -1,0 +1,89 @@
+{
+  "version": "2.0.0",
+  "about": "Routing policy for the trp2/adaptive model. POLICY.md explains every rule in plain words. The engine only advises; these rules decide.",
+
+  "models": {
+    "strong": {
+      "provider": "nvidia",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "tier": 2,
+      "effort": "medium",
+      "label": "Nemotron 3 Ultra 550B (NVIDIA)"
+    },
+    "cheap": {
+      "provider": "cloudflare-workers-ai",
+      "id": "@cf/openai/gpt-oss-20b",
+      "tier": 1,
+      "effort": "medium",
+      "label": "gpt-oss-20b on Workers AI"
+    }
+  },
+  "allowed_models": ["strong", "cheap"],
+  "pinned_model": "strong",
+
+  "session_start": {
+    "model": null,
+    "why": "null: the first call follows the engine. Set a model name here to force where every session starts (needed for a pool whose strong model refuses other models' tool calls; see compatibility)."
+  },
+
+  "pricing_basis": "list",
+  "pricing_basis_why": "Switch estimates use list prices (prices.json list_prices), because the strong model is free on NVIDIA build and staying on a free model would always look cheapest. The cost actually paid is logged next to every estimate.",
+
+  "compatibility": {
+    "nvidia": { "accepts_other_models_tool_calls": true },
+    "cloudflare-workers-ai": { "accepts_other_models_tool_calls": true },
+    "google": { "accepts_other_models_tool_calls": false },
+    "why": "Measured 2026-12-11. Nemotron (NVIDIA) and gpt-oss-20b (Workers AI) accept each other's tool calls in both directions (tests/live/out-matrix-nemotron). Gemini 3.8 Flash does not: HTTP 400 'Function call is missing a thought_signature' (tests/live/out-matrix-gemini). A switch to a model that refuses the history is refused; a step-up then becomes a higher effort on the current model."
+  },
+
+  "cost_ceiling_usd_per_task": 1.5,
+  "latency_target_ms": 20000,
+
+  "floors": [
+    {
+      "name": "payments_and_auth",
+      "paths": ["payments/", "payment/", "billing/", "auth/", "authentication/", "security/", "crypto/"],
+      "min_tier": 2,
+      "why": "Changes to money movement or login code are never left to the cheap model."
+    }
+  ],
+
+  "step_up": {
+    "to": "strong",
+    "signals": ["failed_command", "failing_tests", "repeated_edit", "no_progress"],
+    "min_signals": 1,
+    "repeated_edit_count": 3,
+    "no_progress_calls": 15,
+    "recent_tool_results": 3,
+    "first_edit_steps_up": true,
+    "effort_on_strong": "high",
+    "why": "When the run shows trouble, or real code changes begin, the stronger model takes over."
+  },
+
+  "step_down": {
+    "to": "cheap",
+    "after_clean_calls": 6,
+    "only_when_cache_cold": false,
+    "why": "Go back to the cheap model only after a quiet stretch, and only when the strong model's cache is already lost or the estimate says the switch pays over the next few calls."
+  },
+
+  "no_switch": {
+    "min_calls_between_switches": 3,
+    "min_engine_confidence": 0.6,
+    "payback_horizon_calls": 5,
+    "why": "Do not switch when the switch costs more than it saves over the next few calls, when the last switch was very recent, or when the engine is unsure."
+  },
+
+  "cache": {
+    "nvidia": { "lifetime_seconds": 0, "write_billed_as": "input" },
+    "cloudflare-workers-ai": { "lifetime_seconds": 0, "write_billed_as": "input" },
+    "google": { "lifetime_seconds": 300, "write_billed_as": "input" },
+    "why": "Lifetime 0 = no prompt-cache discount assumed. Neither NVIDIA build nor Workers AI reported a cached token in our probes; the held-out traces check this (estimate vs reported usage)."
+  },
+
+  "subtask": {
+    "default_model": "cheap",
+    "max_spec_chars": 6000,
+    "why": "A sub-task starts with an empty cache, so it is the cheapest moment to use the cheap model."
+  }
+}

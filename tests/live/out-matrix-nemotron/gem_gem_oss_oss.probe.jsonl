@@ -1,0 +1,10 @@
+{"ts":1797017663401,"mode":"route","call":1,"reason":"user","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017667096,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1572,"cacheRead":0,"cacheWrite":0,"output":71}}
+{"ts":1797017667171,"mode":"route","call":2,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017668825,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1661,"cacheRead":0,"cacheWrite":0,"output":33}}
+{"ts":1797017668863,"mode":"route","call":3,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017670035,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1147,"cacheRead":0,"cacheWrite":0,"output":37}}
+{"ts":1797017670054,"mode":"route","call":4,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017670829,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1198,"cacheRead":0,"cacheWrite":0,"output":32}}
+{"ts":1797017670863,"mode":"route","call":5,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017671598,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1244,"cacheRead":0,"cacheWrite":0,"output":5}}

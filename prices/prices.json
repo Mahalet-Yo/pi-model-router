@@ -1,0 +1,40 @@
+{
+  "about": "USD per million tokens. 'models' = the prices Pi 1.8.0's bundled catalog uses for cost (what was paid). 'list_prices' = prices used for switch decisions when policy pricing_basis is 'list'. The plugin compares 'models' with ctx.modelRegistry at run time and records any mismatch (cost guard).",
+  "checked_on": "2026-12-11",
+  "source": "pi-coding-agent@1.8.0 catalog (dist/bundle/chunks/chunk-6FED4JSS.js)",
+  "models": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": {
+      "input": 0.2,
+      "output": 0.3,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "cloudflare-workers-ai/typesafe/jev": {
+      "input": 0.042,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "google/gemini-3.8-flash": {
+      "input": 0.75,
+      "output": 3.75,
+      "cacheRead": 0.075,
+      "cacheWrite": 0
+    }
+  },
+  "list_prices": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "input": 0.5,
+      "output": 2.15,
+      "cacheRead": 0.1,
+      "cacheWrite": 0,
+      "source": "same catalog, provider openrouter, id nvidia/nemotron-3-ultra-550b-a55b"
+    }
+  }
+}

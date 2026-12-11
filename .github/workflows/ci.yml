@@ -9,8 +9,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: npm test
+      - run: node --test interim/legacy/tests/
       - name: Run the interim observations
         run: |
           node interim/observations/policy-field-rename.mjs

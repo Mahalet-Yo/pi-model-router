@@ -1,0 +1,12 @@
+{"ts":1797017672978,"mode":"route","call":1,"reason":"user","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017675572,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1081,"cacheRead":0,"cacheWrite":0,"output":314}}
+{"ts":1797017675607,"mode":"route","call":2,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017676487,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1409,"cacheRead":0,"cacheWrite":0,"output":32}}
+{"ts":1797017676508,"mode":"route","call":3,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017679863,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1678,"cacheRead":0,"cacheWrite":0,"output":43}}
+{"ts":1797017679895,"mode":"route","call":4,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017681528,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1774,"cacheRead":0,"cacheWrite":0,"output":46}}
+{"ts":1797017681558,"mode":"route","call":5,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017685419,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1838,"cacheRead":0,"cacheWrite":0,"output":33}}
+{"ts":1797017685484,"mode":"route","call":6,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017687206,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1889,"cacheRead":0,"cacheWrite":0,"output":20}}

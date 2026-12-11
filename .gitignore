@@ -4,9 +4,5 @@ node_modules/
 !.env.example
 *.log
 .DS_Store
-runs/*
-!runs/.gitkeep
-traces/*
-!traces/.gitkeep
 __pycache__/
-*.pyc
+*.pycharbor_adapter/__pycache__/

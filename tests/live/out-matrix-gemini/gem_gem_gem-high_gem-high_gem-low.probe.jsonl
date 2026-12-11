@@ -1,0 +1,10 @@
+{"ts":1797011243146,"mode":"route","call":1,"reason":"user","asked":"google/gemini-3.8-flash","thinkingLevel":"medium"}
+{"ts":1797011373296,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":1312,"cacheRead":0,"cacheWrite":0,"output":92}}
+{"ts":1797011373387,"mode":"route","call":2,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"medium"}
+{"ts":1797011480552,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":1434,"cacheRead":0,"cacheWrite":0,"output":23}}
+{"ts":1797011480776,"mode":"route","call":3,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"high"}
+{"ts":1797011567792,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"high","usage":{"input":1487,"cacheRead":0,"cacheWrite":0,"output":23}}
+{"ts":1797011567895,"mode":"route","call":4,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"high"}
+{"ts":1797011625672,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"high","usage":{"input":1540,"cacheRead":0,"cacheWrite":0,"output":23}}
+{"ts":1797011625797,"mode":"route","call":5,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"low"}
+{"ts":1797011698647,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"low","usage":{"input":1593,"cacheRead":0,"cacheWrite":0,"output":16}}

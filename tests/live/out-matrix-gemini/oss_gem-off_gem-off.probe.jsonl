@@ -1,0 +1,4 @@
+{"ts":1797011232139,"mode":"route","call":1,"reason":"user","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797011233468,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1076,"cacheRead":0,"cacheWrite":0,"output":114}}
+{"ts":1797011233491,"mode":"route","call":2,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"off"}
+{"ts":1797011236701,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"low","usage":{"input":0,"cacheRead":0,"cacheWrite":0,"output":0}}

@@ -1,0 +1,6 @@
+{"ts":1797011223716,"mode":"route","call":1,"reason":"user","asked":"google/gemini-3.8-flash","thinkingLevel":"medium"}
+{"ts":1797011226220,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":0,"cacheRead":0,"cacheWrite":0,"output":0}}
+{"ts":1797011228240,"mode":"route","call":2,"reason":"retry","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797011229893,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1076,"cacheRead":0,"cacheWrite":0,"output":110}}
+{"ts":1797011229932,"mode":"route","call":3,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"medium"}
+{"ts":1797011230324,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":0,"cacheRead":0,"cacheWrite":0,"output":0}}

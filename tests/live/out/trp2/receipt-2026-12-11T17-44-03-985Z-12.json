@@ -1,0 +1,40 @@
+{
+  "calls": 2,
+  "switches": 1,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": {
+      "calls": 1,
+      "input": 1274,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 96,
+      "cost_usd": 0.0002836
+    },
+    "google/gemini-3.8-flash": {
+      "calls": 1,
+      "input": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 0,
+      "cost_usd": 0
+    }
+  },
+  "cost_usd": 0.0002836,
+  "cost_split_usd": {
+    "cached_input": 0,
+    "uncached_input": 0.0002548,
+    "output": 0.0000288
+  },
+  "cache_hit_rate": 0,
+  "median_latency_ms": 2123,
+  "pinned_estimate": {
+    "model": "google/gemini-3.8-flash",
+    "cost_usd": 0.0013155,
+    "label": "ESTIMATE, not a measurement",
+    "method": "same calls and token counts priced at the pinned model's rates; cached up to the previous prompt when inside the cache lifetime"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

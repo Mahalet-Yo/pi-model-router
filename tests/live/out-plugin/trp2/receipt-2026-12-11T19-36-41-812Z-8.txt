@@ -1,0 +1,10 @@
+trp2 routing receipt
+  calls: 6   switches: 1   sub-tasks: 0
+  model mix:
+    gpt-oss-20b on Workers AI: 2 calls, $0.0006
+    Nemotron 3 Ultra 550B (NVIDIA): 4 calls, $0.0000
+  cost paid: $0.0006   at list prices: $0.0053
+  list-price split: (cached input $0.0000, uncached input $0.0049, output $0.0004)
+  cache hit rate: 0.0%
+  median latency per call: 1826 ms
+  ESTIMATE if pinned to Nemotron 3 Ultra 550B (NVIDIA): $0.0063 (an estimate, not a measurement)

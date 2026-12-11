@@ -1,0 +1,41 @@
+{
+  "calls": 6,
+  "switches": 1,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": {
+      "calls": 2,
+      "input": 2683,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 147,
+      "cost_usd": 0.0005807000000000002
+    },
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "calls": 4,
+      "input": 8719,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 145,
+      "cost_usd": 0
+    }
+  },
+  "cost_usd": 0.0005807000000000002,
+  "cost_at_basis_usd": 0.00525195,
+  "cost_split_usd": {
+    "cached_input": 0,
+    "uncached_input": 0.0048961000000000005,
+    "output": 0.00035585
+  },
+  "cache_hit_rate": 0,
+  "median_latency_ms": 1825.5,
+  "pinned_estimate": {
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "cost_usd": 0.0063288,
+    "label": "ESTIMATE, not a measurement",
+    "method": "same calls and token counts priced at the pinned model's rates (pricing basis); cached up to the previous prompt when inside the cache lifetime"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

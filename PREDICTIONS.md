@@ -100,3 +100,38 @@ showed it.
   Monthly Weather Review 78(1):1–3, 1950.
 - Other aliases (**Gemini pricing**, **Gemini rate limits**, **Pi session format**): see
   `interim/SOURCES.md`.
+
+## Note added 2026-12-11, before the first held-out run
+
+The four probabilities above are **unchanged**. They are the ones committed for the interim and
+they are the ones the Brier score uses. This note records what changed in the plugin since then,
+so a reader can see why some predictions may now miss, and how each incident will be judged.
+
+What changed since the interim:
+
+- **The plugin was rebuilt** (`.pi/extensions/trp2-router.ts`, `src/`). The interim code is kept
+  in `interim/legacy/`.
+- **INC-1 (renamed policy field).** `src/policy.ts` now validates every key the router reads and
+  stops the run with an error on a missing or renamed key (`tests/policy.test.ts`, "a renamed
+  policy key fails loudly"). The silent fallback the 0.40 was based on no longer exists in the
+  code, so this prediction is more likely to miss.
+- **INC-2 (cached tokens read as zero).** The plugin reads Pi's normalised `usage.cacheRead`, as
+  predicted. Neither provider in the final pool reported any cached token in the probes, so the
+  mechanism has little room to act.
+- **INC-3 (stale or wrong prices).** Prices now live in `prices/prices.json`. At the start of
+  every run the plugin compares them with Pi's catalog and records a `price_check` in the trace.
+  The pool changed from Gemini to Nemotron 3 Ultra on NVIDIA build. That model is free, so switch
+  decisions use list prices (OpenRouter's rates in the same catalog), and those can be stale in
+  the INC-3 sense.
+- **INC-4 (per-process limits against a shared account limit).** Held-out runs are sequential
+  (`-n 1`): each task image needs 8 GB, and Docker here has 8 GB. NVIDIA's free endpoint and
+  Workers AI both limit per account.
+
+How each incident will be marked in `FAILURES.md` (1 = the plugin caused it in this week's runs):
+
+| Incident | Marked 1 if a trace or run file shows |
+|---|---|
+| INC-1 | a decision made with a policy value that differs from `policy/policy.json` because a key was missing or renamed |
+| INC-2 | a `usage` record whose cached tokens are 0 while the provider's own response reported cached tokens, so the plugin overstated cost |
+| INC-3 | a `price_check` mismatch, or a switch decision whose estimate used a price that differs from the provider's published price at run time |
+| INC-4 | provider 429s in a run where the plugin's routing raised the request rate on one account |

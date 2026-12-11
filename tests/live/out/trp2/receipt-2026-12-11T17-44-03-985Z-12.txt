@@ -1,0 +1,9 @@
+trp2 routing receipt
+  calls: 2   switches: 1   sub-tasks: 0
+  model mix:
+    gpt-oss-20b on Workers AI: 1 calls, $0.0003
+    Gemini 3.8 Flash: 1 calls, $0.0000
+  cost: $0.0003 (cached input $0.0000, uncached input $0.0003, output $0.0000)
+  cache hit rate: 0.0%
+  median latency per call: 2123 ms
+  ESTIMATE if pinned to Gemini 3.8 Flash: $0.0013 (an estimate, not a measurement)

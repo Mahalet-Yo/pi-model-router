@@ -1,0 +1,9 @@
+{"ts":1797011032990,"mode":"route","call":1,"reason":"user","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797011034793,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1076,"cacheRead":0,"cacheWrite":0,"output":101}}
+{"ts":1797011034844,"mode":"route","call":2,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797011035657,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1208,"cacheRead":0,"cacheWrite":0,"output":31}}
+{"ts":1797011035693,"mode":"route","call":3,"reason":"continuation","asked":"google/gemini-3.8-flash","thinkingLevel":"medium"}
+{"ts":1797011036675,"mode":"route","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":0,"cacheRead":0,"cacheWrite":0,"output":0}}
+{"ts":1797011039762,"mode":"setmodel","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1076,"cacheRead":0,"cacheWrite":0,"output":133}}
+{"ts":1797011039786,"mode":"setmodel","event":"setModel during run","to":"google/gemini-3.8-flash","ok":true,"idle":false}
+{"ts":1797011042461,"mode":"setmodel","event":"answered","model":"google/gemini-3.8-flash","thinkingLevel":"medium","usage":{"input":0,"cacheRead":0,"cacheWrite":0,"output":0}}

@@ -1,9 +1,9 @@
 // Observation for INC-1 (policy field renamed): what the rule engine does when a policy key it
 // reads is missing. Run: node interim/observations/policy-field-rename.mjs
 import { readFileSync } from "node:fs";
-import { decideRoute } from "../../engines/rule-engine-test.js";
+import { decideRoute } from "../legacy/engines/rule-engine-test.js";
 
-const policy = JSON.parse(readFileSync(new URL("../../policy/default-policy.json", import.meta.url)));
+const policy = JSON.parse(readFileSync(new URL("../legacy/policy/default-policy.json", import.meta.url)));
 const hard = { complexityScore: 0.8, toolCalls: 4, failedAttempts: 1, previousAttemptSucceeded: false, newIndependentTask: false };
 
 console.log("policy as shipped     ->", decideRoute(hard, policy));

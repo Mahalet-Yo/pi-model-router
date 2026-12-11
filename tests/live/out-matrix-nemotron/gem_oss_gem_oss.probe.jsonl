@@ -1,0 +1,12 @@
+{"ts":1797017688550,"mode":"route","call":1,"reason":"user","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017690424,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1572,"cacheRead":0,"cacheWrite":0,"output":64}}
+{"ts":1797017690476,"mode":"route","call":2,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017691602,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1114,"cacheRead":0,"cacheWrite":0,"output":62}}
+{"ts":1797017691620,"mode":"route","call":3,"reason":"continuation","asked":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium"}
+{"ts":1797017694910,"mode":"route","event":"answered","model":"nvidia/nvidia/nemotron-3-ultra-550b-a55b","thinkingLevel":"medium","usage":{"input":1707,"cacheRead":0,"cacheWrite":0,"output":45}}
+{"ts":1797017694930,"mode":"route","call":4,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017695838,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1262,"cacheRead":0,"cacheWrite":0,"output":46}}
+{"ts":1797017695870,"mode":"route","call":5,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017696601,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1322,"cacheRead":0,"cacheWrite":0,"output":33}}
+{"ts":1797017696632,"mode":"route","call":6,"reason":"continuation","asked":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium"}
+{"ts":1797017697188,"mode":"route","event":"answered","model":"cloudflare-workers-ai/@cf/openai/gpt-oss-20b","thinkingLevel":"medium","usage":{"input":1369,"cacheRead":0,"cacheWrite":0,"output":5}}
