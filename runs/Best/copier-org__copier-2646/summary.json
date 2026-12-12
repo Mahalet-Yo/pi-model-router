@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/copier-org__copier-2646",
+  "trial": "copier-org__copier-2646__QTQn5PR",
+  "reward": 0.0,
+  "passed": false,
+  "exception": "AgentTimeoutError",
+  "calls": 55,
+  "errored_calls": 19,
+  "rate_limited_calls": 18,
+  "last_call_stop_reason": "toolUse",
+  "last_call_error": null,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": 55
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 119367,
+    "output": 12311,
+    "cacheRead": 1227520,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.9113756387878121,
+  "cost_paid_usd": 0.0,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0,
+    "output": 0.0
+  },
+  "cost_list_usd": 0.20890415,
+  "cost_list_split_usd": {
+    "cached_input": 0.12275200000000003,
+    "uncached_input": 0.0596835,
+    "output": 0.026468649999999993
+  },
+  "median_latency_s": 3.1520001888275146,
+  "wall_clock_s": 3087.3878359794617,
+  "config": "Best",
+  "job": "Best-copier-org__copier-2646"
+}

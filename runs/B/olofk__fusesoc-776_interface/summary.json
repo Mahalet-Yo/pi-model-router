@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/olofk__fusesoc-776_interface",
+  "trial": "olofk__fusesoc-776_interface__vkVwjaZ",
+  "reward": 0.0,
+  "passed": false,
+  "exception": "AgentTimeoutError",
+  "calls": 5,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "toolUse",
+  "last_call_error": null,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": 5
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 27222,
+    "output": 305,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.0,
+  "cost_paid_usd": 0.0055359,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0054444,
+    "output": 9.15e-05
+  },
+  "cost_list_usd": 0.0055359,
+  "cost_list_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0054444,
+    "output": 9.15e-05
+  },
+  "median_latency_s": 1.1400001049041748,
+  "wall_clock_s": 3077.478525161743,
+  "config": "B",
+  "job": "B-olofk__fusesoc-776_interface"
+}

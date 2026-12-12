@@ -1,0 +1,50 @@
+Traceback (most recent call last):
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\trial\single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+    ...<5 lines>...
+    )
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\trial\trial.py", line 800, in _run_agent_phase
+    await wait_for_real_time(
+    ...<6 lines>...
+    )
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\trial\deadline.py", line 56, in wait_for_real_time
+    result = await aw
+             ^^^^^^^^
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\agents\installed\base.py", line 202, in wrapper
+    return await fn(self, instruction, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\agents\installed\pi.py", line 558, in run
+    await self.exec_as_agent(
+    ...<24 lines>...
+    )
+  File "C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\harbor_adapter\routed_pi.py", line 138, in exec_as_agent
+    return await super().exec_as_agent(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        environment, command=command, env=merged, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\agents\installed\base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\agents\installed\base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 127): pi_instruction_277a033a9f7c43588d5f28f06a352105="$PI_INSTRUCTION_277A033A9F7C43588D5F28F06A352105"; unset PI_INSTRUCTION_277A033A9F7C43588D5F28F06A352105; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_277a033a9f7c43588d5f28f06a352105" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model trp2/adaptive --extension /tmp/trp2/.pi/extensions/trp2-router.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+stdout: bash: line 1: /root/.nvm/nvm.sh: No such file or directory
+bash: line 11: node: command not found
+
+stderr: None

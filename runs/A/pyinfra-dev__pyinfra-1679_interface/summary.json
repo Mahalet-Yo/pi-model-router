@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+  "trial": "pyinfra-dev__pyinfra-1679_interf__p54Maf4",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 67,
+  "errored_calls": 20,
+  "rate_limited_calls": 19,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": 67
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 145199,
+    "output": 11874,
+    "cacheRead": 1306432,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.8999752691971996,
+  "cost_paid_usd": 0.0,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0,
+    "output": 0.0
+  },
+  "cost_list_usd": 0.22877180000000003,
+  "cost_list_split_usd": {
+    "cached_input": 0.13064320000000001,
+    "uncached_input": 0.07259950000000001,
+    "output": 0.0255291
+  },
+  "median_latency_s": 3.0349998474121094,
+  "wall_clock_s": 1334.6536321640015,
+  "config": "A",
+  "job": "A-pyinfra-dev__pyinfra-1679_interface"
+}

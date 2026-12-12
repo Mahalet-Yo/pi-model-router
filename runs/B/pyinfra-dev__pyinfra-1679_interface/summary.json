@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+  "trial": "pyinfra-dev__pyinfra-1679_interf__cSKmWZ6",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 17,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": 17
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 112592,
+    "output": 5058,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.0,
+  "cost_paid_usd": 0.024035800000000003,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.022518400000000004,
+    "output": 0.0015174
+  },
+  "cost_list_usd": 0.024035800000000003,
+  "cost_list_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.022518400000000004,
+    "output": 0.0015174
+  },
+  "median_latency_s": 1.315999984741211,
+  "wall_clock_s": 121.93466591835022,
+  "config": "B",
+  "job": "B-pyinfra-dev__pyinfra-1679_interface"
+}

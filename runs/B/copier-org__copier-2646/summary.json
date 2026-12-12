@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/copier-org__copier-2646",
+  "trial": "copier-org__copier-2646__Zr3NirQ",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 16,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": 16
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 130300,
+    "output": 2961,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.0,
+  "cost_paid_usd": 0.0269483,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.026060000000000003,
+    "output": 0.0008882999999999999
+  },
+  "cost_list_usd": 0.0269483,
+  "cost_list_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.026060000000000003,
+    "output": 0.0008882999999999999
+  },
+  "median_latency_s": 1.440999984741211,
+  "wall_clock_s": 44.28250312805176,
+  "config": "B",
+  "job": "B-copier-org__copier-2646"
+}

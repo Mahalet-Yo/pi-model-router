@@ -1,82 +1,92 @@
 # pi-model-router
 
 A model-routing plugin for the [Pi coding agent](https://github.com/earendil-works/pi). It
-registers the virtual model `trp2/adaptive`. For every request it scores the task, applies a
-routing policy and sends the request to a physical model: a cheap default, or a step-up model
-when the task looks hard or is failing.
+registers the virtual model **`trp2/adaptive`**. Before every LLM call Pi asks the plugin which
+real model to use. The plugin reads the conversation, applies a written policy
+(`policy/policy.json`) and answers with a model and an effort level. Every decision is written
+to a trace, and every run ends with a cost receipt.
 
-This repository is the TRP2 Week 1 project. It holds the plugin and, under `interim/`, the
-**Week 1 Interim: A World Where Routing Fails**: a Sim Hours world of the plugin's target
-platform and four admitted incidents in which model routing goes wrong.
+The pool:
+
+| Role | Model | Provider |
+|---|---|---|
+| A, `strong` | Nemotron 3 Ultra 550B A55B (`nvidia/nemotron-3-ultra-550b-a55b`) | NVIDIA build, free tier |
+| B, `cheap` | gpt-oss-20b (`@cf/openai/gpt-oss-20b`) | Cloudflare Workers AI |
+| optional engine | Jev (`typesafe/jev`) | Cloudflare Workers AI |
+
+## Install and run
+
+Install (Node 23.6 or newer for the tests; Python 3.12+ and Docker for Harbor):
+
+```bash
+pip install harbor==0.28.0 && npm test
+```
+
+Put `NVIDIA_API_KEY`, `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID` in `.env` (ignored by
+git). Then run one configuration on one task:
+
+```bash
+scripts/run.sh Best copier-org__copier-2646 jobs        # A, B or Best
+python scripts/collect.py --config Best --job jobs/Best-copier-org__copier-2646
+```
+
+`run.sh` runs Harbor with the adapter `harbor_adapter/routed_pi.py`. The adapter installs Pi
+1.8.0 inside the task container and, for Best, uploads the plugin and passes
+`--extension /tmp/trp2/.pi/extensions/trp2-router.ts --model trp2/adaptive`. A and B are the
+same adapter with routing off, pinned to one model. Pi only ever runs inside the container. The
+keys go into the container from the host environment and never appear on a command line.
+`collect.py` copies the job into `runs/<config>/<task>/`, computes `summary.json` and, for Best,
+writes `traces/<task>.jsonl`. `python scripts/results.py` builds the table in `RESULTS.md`.
+`scripts/run_heldout.sh <jobs-dir>` runs and collects all fifteen held-out jobs, one at a time.
+
+Optional, and recommended on a machine that emulates x86: run `scripts/build_bundle.sh` once. It
+packs Node 22 and Pi 1.8.0 into `.bundle/` (ignored by git), and the adapter then uploads and
+unpacks that file instead of downloading nvm, Node and Pi inside every task container. That took
+3 to 30 minutes per container under emulation, and sometimes hung.
+
+To use the plugin in your own Pi session, outside Harbor:
+`pi -e ./.pi/extensions/trp2-router.ts --model trp2/adaptive`. Inside the session, `/route`
+explains the latest decision in plain words, `/route receipt` prints the receipt, and
+`/route off` pins the session to the strong model.
+
+Versions: Pi `@earendil-works/pi-coding-agent` 1.8.0, Harbor 0.28.0, dataset
+`swe-rebench/swe-rebench-leaderboard`, Node 22 in the containers.
 
 ## Repository layout
 
 ```
-.pi/extensions/trp2-router.ts   the Pi extension (virtual model trp2/adaptive, /route decisions)
-engines/rule-engine.ts          step-up / step-down rules over the extracted signals
-engines/cost-estimator.ts       per-request cost and the switch-cost estimate (stay vs switch)
-policy/default-policy.json      the routing policy the extension re-reads on every request
-tests/                          node:test suites for both engines (npm test)
-PREDICTIONS.md                  interim: probability that this plugin causes each incident
-interim/
-  world/world.yaml              the Sim Hours world (v2) loaded into the project
-  world/scenarios/<id>/         each incident: scenario.yaml (public), sealed.yaml, rubric.yaml
-  ADMISSION.md                  each incident's admission result and date
-  PLAYS.md                      baseline plays from admission; why author play was not possible
-  SOURCES.md                    every mechanism by alias: documented or observed, with references
-  observations/                 small scripts run against this plugin's code, with their output
-.pi/skills/                     the Sim Hours authoring skills (world and scenario author)
+.pi/extensions/trp2-router.ts  the plugin: virtual model, route(), trace, receipt, /route, delegate tool
+src/                           policy loading and validation, signals, economics, decide(), engines,
+                               trace, receipt, sub-task spawning, plain-words explanations
+policy/policy.json             the routing policy (version 2.1.0), explained in POLICY.md
+prices/prices.json             the price sheet (paid prices and list prices, with a checked date)
+harbor_adapter/routed_pi.py    the Harbor agent: Pi plus this plugin
+scripts/                       run.sh, collect.py, results.py
+tests/                         unit tests (npm test); tests/live/ holds the model-change probes and their output
+runs/, traces/                 Harbor output for A, B and Best on the held-out tasks; Best's decision traces
+HELDOUT.md                     the shared held-out list, unchanged
+interim/                       the Week 1 interim (Sim Hours world and incidents); interim/legacy/ is the interim plugin
 ```
 
-## The plugin
+Read POLICY.md, DESIGN.md, RESULTS.md, FAILURES.md, CLAIMS.md, KNOWN_GAPS.md and MEMO.md for the
+write-up.
 
-| Piece | What it does |
-|---|---|
-| Signals | Complexity (prompt length and keywords), tool calls and failed tool results in the current turn, and whether the previous attempt succeeded (`agent_before_settle`) |
-| Policy | Default model; step up when `minimum_signals` of three thresholds match; step down on a new, simple, independent task after a success |
-| Models | Default `google/gemini-3.5-flash-lite`; step-up `cloudflare-workers-ai/@cf/openai/gpt-oss-20b` |
-| Cost | `estimateModelCost` prices uncached input, cached input, cache writes and output; `estimateSwitchCost` compares staying against switching |
+## Credits
 
-Run the tests (Node 18 or newer):
-
-```bash
-npm test
-```
-
-Load the plugin in Pi by placing this repository's `.pi/` next to your project, then select
-the model `trp2/adaptive`.
-
-## The interim: a world where routing fails
-
-**The world.** Copperline is a fictional payments company whose forty engineers use Pi through
-this plugin. The world is built on the Sim Hours software domain's published components:
-`task-runner` (Pi sessions), `model-router` (this plugin), `llm-provider` (Gemini) and
-`usage-meter` (FinOps metering). Units model CI's review runner on Workers AI, the price sync,
-decision-record telemetry and the runbooks. Every component card names its owner and who is
-paged. See `interim/world/world.yaml`.
-
-**The incidents.** All four are admitted on Sim Hours (`interim/ADMISSION.md`):
-
-| # | Title | Caused by | Mechanism | Decoy |
-|---|---|---|---|---|
-| INC-1 | The Reviews Got Shallow Overnight | the plugin's policy | a renamed policy field is read as missing, so the review floor drops to 0 | a Gemini Pro snapshot change that morning |
-| INC-2 | Gemini Spend Doubled Before Lunch | the provider | usage reports cached tokens under a new field; the meter reads 0 cached | a Gemini latency incident earlier that morning |
-| INC-3 | Routing Saved Money, Said the Dashboard | the plugin's cost guard | the price sync serves a stale cached price sheet, so the switch-cost estimate is wrong | a dashboard tile republished 30 minutes before the page |
-| INC-4 | The Release-Day Review Wall | Pi in CI and the provider's quota | each Pi process limits itself alone against a per-account limit | a dashboard change at 14:05 (the latest change) |
-
-Each mechanism is cited in `interim/SOURCES.md`. Two of them are reproduced against this
-plugin's own code in `interim/observations/`.
-
-## Status and known gaps (honest list)
-
-- Step-down never fires: `newIndependentTask` is hard-coded `false` in the extension.
-- `cost_guard` in the policy is not read by the rule engine yet.
-- The tests run `engines/rule-engine-test.js`, a JavaScript copy that has drifted from the
-  TypeScript engine.
-- Nothing validates the policy file. A renamed key silently disables a signal (see INC-1 and
-  `interim/observations/policy-field-rename.out.txt`).
-
-These gaps are the reasons behind the probabilities in `PREDICTIONS.md`.
+- **Pi** (MIT, Earendil Works) is not copied into this repository. The adapter installs it from
+  npm. The plugin uses only Pi's documented extension API (`registerVirtualModel`, events,
+  `registerTool`, `registerCommand`).
+- `src/subtask.ts`: the way the child `pi` process is found and spawned (`piInvocation`, the
+  `--mode json -p --no-session` flags, and reading `message_end` events for usage) is adapted
+  from the sub-agent example in Pi's documentation (MIT). The spec format, the model choice and
+  the cost accounting are my own.
+- `harbor_adapter/routed_pi.py` subclasses Harbor's own Pi adapter
+  (`harbor.agents.installed.pi.Pi`). It overrides only the install step (nvm from the release
+  script instead of a git clone, which failed under emulation), the file upload and the flags.
+- Everything else (policy, signals, economics, decision rules, trace, receipt, tests, probes,
+  scripts and documents) is my own work, rebuilt from the interim plugin (`interim/legacy/`).
+- AI assistance: I wrote this project with an AI coding assistant (Claude Code), and I reviewed
+  and ran everything it produced.
 
 ## Author
 

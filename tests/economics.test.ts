@@ -62,3 +62,12 @@ test("cost guard flags a sheet price that differs from the catalog (INC-3)", () 
   const mism = comparePrices(prices, { "google/gemini-3.8-flash": { ...G, output: 2.5 } });
   assert.deepEqual(mism, [{ model: "google/gemini-3.8-flash", field: "output", sheet: 3.75, catalog: 2.5 }]);
 });
+
+test("a provider that caches whole blocks only counts the whole blocks as warm", async () => {
+  const { warmTokens } = await import("../src/economics.ts");
+  const rule = { lifetime_seconds: 300, write_billed_as: "input" as const, block_tokens: 4384 };
+  const rates = { input: 0.5, output: 2.15, cacheRead: 0.1, cacheWrite: 0 };
+  const now = Date.now();
+  assert.equal(warmTokens({ servedPrefix: 23003, lastCallAt: now - 1000, resetSince: false }, rule, rates, now, 24000).warm, 21920);
+  assert.equal(warmTokens({ servedPrefix: 3000, lastCallAt: now - 1000, resetSince: false }, rule, rates, now, 4000).warm, 0);
+});

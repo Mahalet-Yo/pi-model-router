@@ -5,6 +5,12 @@ import { decide, initialState } from "../src/decide.ts";
 import { matchedFloors } from "../src/signals.ts";
 import { policy, input, advice, user, assistant, result } from "./helpers.ts";
 
+// A short history in which the strong model has already made a code edit.
+const edited = (model = "nvidia/nvidia/nemotron-3-ultra-550b-a55b", usage?: any) => {
+  const e = assistant(model, [{ name: "edit", args: { path: "src/x.py" } }], usage, Date.now() - 20_000);
+  return [user("x"), e, result(e, "ok")];
+};
+
 const G = "google/gemini-3.8-flash";
 const N = "nvidia/nvidia/nemotron-3-ultra-550b-a55b";
 
@@ -30,8 +36,9 @@ test("routing off returns the pinned model", () => {
 });
 
 test("session start null: the first call follows the engine", () => {
-  const d = decide(input([user("fix the bug")], { advice: advice("cheap") }));
-  assert.equal(policy.session_start.model, null);
+  const engineStart: any = structuredClone(policy);
+  engineStart.session_start.model = null;
+  const d = decide(input([user("fix the bug")], { policy: engineStart, advice: advice("cheap") }));
   assert.equal(d.model, "cheap");
 });
 
@@ -135,8 +142,8 @@ test("a floor still wins over compatibility and fails closed", () => {
 test("step down from the strong model to gpt-oss after a quiet stretch (both accept each other's tool calls)", () => {
   const now = Date.now();
   const g = assistant("nvidia/nvidia/nemotron-3-ultra-550b-a55b", [{ name: "read", args: { path: "a.py" } }], undefined, now - 1000);
-  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10 };
-  const d = decide(input([user("x"), g, result(g, "ok")], { state: st, now, advice: advice("cheap", 0.9), cache: { strong: { servedPrefix: 1200, lastCallAt: now - 1000, resetSince: true } } }));
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const d = decide(input([...edited(), g, result(g, "ok")], { state: st, now, advice: advice("cheap", 0.9), cache: { strong: { servedPrefix: 1200, lastCallAt: now - 1000, resetSince: true } } }));
   assert.equal(d.model, "cheap");
   assert.equal(d.rule, "step_down");
 });
@@ -159,8 +166,8 @@ test("no switch too soon after the last one", () => {
 });
 
 test("step down is blocked until the clean stretch is long enough", () => {
-  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 2 };
-  const d = decide(input([user("x")], { state: st, advice: advice("cheap", 0.9) }));
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 2, first_edit_handled: true };
+  const d = decide(input(edited(), { state: st, advice: advice("cheap", 0.9) }));
   assert.equal(d.model, "strong");
   assert.match(d.rule, /^step_down_blocked:clean_calls/);
 });
@@ -168,8 +175,9 @@ test("step down is blocked until the clean stretch is long enough", () => {
 test("step down is blocked on a warm, large prefix where the switch does not pay", () => {
   const now = Date.now();
   const big = { input: 2000, output: 300, cacheRead: 60000, cacheWrite: 0, totalTokens: 62300, cost: { total: 0 } };
-  const msgs = [user("x"), assistant(G, [], big, now - 10_000)];
-  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10 };
+  const prior = { input: 1500, output: 300, cacheRead: 59000, cacheWrite: 0, totalTokens: 60800, cost: { total: 0 } };
+  const msgs = [...edited(G, prior), assistant(G, [], big, now - 10_000)];
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
   const d = decide(input(msgs, { policy: warmPool, state: st, now, advice: advice("cheap", 0.9), cache: { strong: { servedPrefix: 62000, lastCallAt: now - 10_000, resetSince: false } } }));
   assert.equal(d.model, "strong");
   assert.equal(d.rule, "step_down_blocked:cache_warm_and_switch_does_not_pay");
@@ -178,8 +186,8 @@ test("step down is blocked on a warm, large prefix where the switch does not pay
 
 test("step down is allowed after a compaction reset the cache", () => {
   const now = Date.now();
-  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10 };
-  const d = decide(input([user("x")], { policy: warmPool, state: st, now, advice: advice("cheap", 0.9), cache: { strong: { servedPrefix: 62000, lastCallAt: now - 10_000, resetSince: true } } }));
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const d = decide(input(edited(), { policy: warmPool, state: st, now, advice: advice("cheap", 0.9), cache: { strong: { servedPrefix: 62000, lastCallAt: now - 10_000, resetSince: true } } }));
   assert.equal(d.model, "cheap");
   assert.equal(d.rule, "step_down");
 });
@@ -204,13 +212,60 @@ test("retries stay on the failed model", () => {
   assert.equal(d.rule, "retry_stays");
 });
 
-test("list-price basis: with no cache on either provider, stepping down from Nemotron pays", () => {
+test("list-price basis: with Nemotron's cache cold, stepping down to gpt-oss pays", () => {
   const now = Date.now();
   const n = assistant(N, [{ name: "read", args: { path: "a.py" } }], { input: 30000, output: 400, cacheRead: 0, cacheWrite: 0, totalTokens: 30400, cost: { total: 0 } }, now - 2000);
-  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10 };
-  const d = decide(input([user("x"), n, result(n, "ok")], { state: st, now, advice: advice("cheap", 0.9) }));
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const d = decide(input([...edited(), n, result(n, "ok")], { state: st, now, advice: advice("cheap", 0.9) }));
   assert.equal(d.model, "cheap");
   assert.equal(d.rule, "step_down");
   assert.equal(d.estimate.stay.cache, "cold");
   assert.ok(d.estimate.switch_pays);
+});
+
+test("no step down before the first code edit (step_down.requires_edit)", () => {
+  const now = Date.now();
+  const n = assistant(N, [{ name: "read", args: { path: "a.py" } }], undefined, now - 2000);
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const d = decide(input([user("x"), n, result(n, "ok")], { state: st, now, advice: advice("cheap", 0.9) }));
+  assert.equal(d.model, "strong");
+  assert.equal(d.rule, "step_down_blocked:no_edit_yet");
+});
+
+test("the shipped policy starts every task on the strong model", () => {
+  assert.equal(policy.session_start.model, "strong");
+  const d = decide(input([user("fix the bug")], { advice: advice("cheap") }));
+  assert.equal(d.model, "strong");
+});
+
+test("a policy without step_down.requires_edit is rejected", () => {
+  const broken: any = structuredClone(policy);
+  delete broken.step_down.requires_edit;
+  assert.throws(() => validatePolicy(broken), /requires_edit/);
+});
+
+test("list-price basis: with Nemotron's cache warm (whole 4,384-token blocks), stepping down does not pay", () => {
+  const now = Date.now();
+  const u = { input: 1083, output: 120, cacheRead: 21920, cacheWrite: 0, totalTokens: 23123, cost: { total: 0 } };
+  const n = assistant(N, [{ name: "read", args: { path: "a.py" } }], u, now - 5000);
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const cache = { strong: { servedPrefix: 23003, lastCallAt: now - 5000, resetSince: false } };
+  const before = { input: 2100, output: 100, cacheRead: 17536, cacheWrite: 0, totalTokens: 19736, cost: { total: 0 } };
+  const d = decide(input([...edited(N, before), n, result(n, "ok")], { state: st, now, cache, advice: advice("cheap", 0.9) }));
+  assert.equal(d.model, "strong");
+  assert.equal(d.rule, "step_down_blocked:cache_warm_and_switch_does_not_pay");
+  assert.equal(d.estimate.stay.warm_tokens % 4384, 0);
+  assert.ok(d.estimate.stay.warm_tokens > 0);
+});
+
+test("list-price basis: after more than 300 s idle Nemotron's cache counts as cold and stepping down pays", () => {
+  const now = Date.now();
+  const u = { input: 1083, output: 120, cacheRead: 21920, cacheWrite: 0, totalTokens: 23123, cost: { total: 0 } };
+  const n = assistant(N, [{ name: "read", args: { path: "a.py" } }], u, now - 400_000);
+  const st = { ...initialState(), current: "strong", calls_since_switch: 10, clean_calls: 10, first_edit_handled: true };
+  const cache = { strong: { servedPrefix: 23003, lastCallAt: now - 400_000, resetSince: false } };
+  const before = { input: 2100, output: 100, cacheRead: 17536, cacheWrite: 0, totalTokens: 19736, cost: { total: 0 } };
+  const d = decide(input([...edited(N, before), n, result(n, "ok")], { state: st, now, cache, advice: advice("cheap", 0.9) }));
+  assert.equal(d.model, "cheap");
+  assert.equal(d.rule, "step_down");
 });

@@ -25,7 +25,7 @@ import { buildReceipt, receiptText, median, type CallRecord } from "../../src/re
 import { explainRecent } from "../../src/explain.ts";
 import { buildSpec, chooseSubtaskModel, runChild, DELEGATE_DESCRIPTION, DELEGATE_PARAMETERS } from "../../src/subtask.ts";
 
-export const PLUGIN_VERSION = "1.0.0";
+export const PLUGIN_VERSION = "1.1.0";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export default function trp2(pi: ExtensionAPI) {
@@ -186,7 +186,8 @@ export default function trp2(pi: ExtensionAPI) {
     } catch {
       atSheet = null;
     }
-    spent += reported;
+    // The cost ceiling counts spend at the pricing basis (list prices), like every other decision.
+    spent += atBasis ?? reported;
     calls.push({ model: key, ...u, cost_usd: reported, cost_basis_usd: atBasis ?? reported, started_at: p?.started ?? (typeof m.timestamp === "number" ? m.timestamp : Date.now()), latency_ms: latency });
     trace.write("usage", {
       seq: p?.seq ?? null,
@@ -217,7 +218,7 @@ export default function trp2(pi: ExtensionAPI) {
 
   const writeReceipt = (when: string) => {
     if (!calls.length) return;
-    const r = buildReceipt(calls, switches, (k) => decisionRates(prices, k, policy.pricing_basis), pinnedKey, policy.cache[policy.models[policy.pinned_model].provider].lifetime_seconds, subtasks);
+    const r = buildReceipt(calls, switches, (k) => decisionRates(prices, k, policy.pricing_basis), pinnedKey, policy.cache[policy.models[policy.pinned_model].provider], subtasks);
     const text = receiptText(r, labels);
     trace.write("receipt", { session: tag, when, routing: routingOn ? "on" : "off", engine: engine.name, policy_version: policy.version, ...r });
     if (logDir) {
@@ -246,7 +247,7 @@ export default function trp2(pi: ExtensionAPI) {
       }
       if (a === "receipt") {
         if (!calls.length) return say("trp2: no calls yet.");
-        return say(receiptText(buildReceipt(calls, switches, (k) => decisionRates(prices, k, policy.pricing_basis), pinnedKey, policy.cache[policy.models[policy.pinned_model].provider].lifetime_seconds, subtasks), labels));
+        return say(receiptText(buildReceipt(calls, switches, (k) => decisionRates(prices, k, policy.pricing_basis), pinnedKey, policy.cache[policy.models[policy.pinned_model].provider], subtasks), labels));
       }
       say(explainRecent(decisions, labels, a ? Number(a) || 5 : 5));
     },

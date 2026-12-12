@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "about": "Routing policy for the trp2/adaptive model. POLICY.md explains every rule in plain words. The engine only advises; these rules decide.",
 
   "models": {
@@ -22,8 +22,8 @@
   "pinned_model": "strong",
 
   "session_start": {
-    "model": null,
-    "why": "null: the first call follows the engine. Set a model name here to force where every session starts (needed for a pool whose strong model refuses other models' tool calls; see compatibility)."
+    "model": "strong",
+    "why": "Every task starts on the strong model. On tuning task radiasoft__pykern-578 the cheap model, left to explore a terse task, stopped after 9 calls and asked the user a question instead of looking; in a headless run that ends the task. Finding the code to change is the hard part, so the strong model does it. null would let the engine choose the first model."
   },
 
   "pricing_basis": "list",
@@ -64,7 +64,8 @@
     "to": "cheap",
     "after_clean_calls": 6,
     "only_when_cache_cold": false,
-    "why": "Go back to the cheap model only after a quiet stretch, and only when the strong model's cache is already lost or the estimate says the switch pays over the next few calls."
+    "requires_edit": true,
+    "why": "Go back to the cheap model only after the first code edit has been made, after a quiet stretch, and only when the strong model's cache is already lost or the estimate says the switch pays over the next few calls. Before the first edit the task is still being understood, and that is where the cheap model gave up in tuning."
   },
 
   "no_switch": {
@@ -75,10 +76,10 @@
   },
 
   "cache": {
-    "nvidia": { "lifetime_seconds": 0, "write_billed_as": "input" },
-    "cloudflare-workers-ai": { "lifetime_seconds": 0, "write_billed_as": "input" },
-    "google": { "lifetime_seconds": 300, "write_billed_as": "input" },
-    "why": "Lifetime 0 = no prompt-cache discount assumed. Neither NVIDIA build nor Workers AI reported a cached token in our probes; the held-out traces check this (estimate vs reported usage)."
+    "nvidia": { "lifetime_seconds": 300, "write_billed_as": "input", "block_tokens": 4384 },
+    "cloudflare-workers-ai": { "lifetime_seconds": 0, "write_billed_as": "input", "block_tokens": 0 },
+    "google": { "lifetime_seconds": 300, "write_billed_as": "input", "block_tokens": 0 },
+    "why": "Measured on tuning run smoke-A-pykern (31 Nemotron calls): NVIDIA build reports cached tokens in whole blocks of 4,384 (4384, 8768, 13152, 17536, 21920), and a cache hit survived a 275 s gap, so lifetime 300 s. The short probes (under 4,384 tokens) never reached one block, which is why they showed no cache. Workers AI reported no cached token in 9 gpt-oss calls of up to 26k tokens: lifetime 0. Lifetime 0 means no cache discount assumed."
   },
 
   "subtask": {

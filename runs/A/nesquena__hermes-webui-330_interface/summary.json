@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/nesquena__hermes-webui-330_interface",
+  "trial": "nesquena__hermes-webui-330_inter__NsqC6b4",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 48,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": 48
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 204250,
+    "output": 15629,
+    "cacheRead": 2634784,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.9280565149977069,
+  "cost_paid_usd": 0.0,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0,
+    "output": 0.0
+  },
+  "cost_list_usd": 0.39920575,
+  "cost_list_split_usd": {
+    "cached_input": 0.2634784,
+    "uncached_input": 0.10212500000000002,
+    "output": 0.03360234999999999
+  },
+  "median_latency_s": 3.9635000228881836,
+  "wall_clock_s": 665.4445729255676,
+  "config": "A",
+  "job": "A-nesquena__hermes-webui-330_interface"
+}

@@ -97,3 +97,14 @@ test("sub-task: spec carries goal, knowledge, files and deliverable; default che
   assert.equal(chooseSubtaskModel(policy, 2, false).model, "strong");
   assert.equal(chooseSubtaskModel(policy, 0, true).model, "strong");
 });
+
+test("pinned estimate: calls that ran on the pinned model count at their measured cost", () => {
+  const N = "nvidia/nvidia/nemotron-3-ultra-550b-a55b";
+  const t = Date.now();
+  const calls = [
+    { model: N, input: 3000, output: 100, cacheRead: 0, cacheWrite: 0, cost_usd: 0, cost_basis_usd: 0.002, started_at: t, latency_ms: 1000 },
+    { model: N, input: 500, output: 100, cacheRead: 4384, cacheWrite: 0, cost_usd: 0, cost_basis_usd: 0.001, started_at: t + 5000, latency_ms: 1000 },
+  ];
+  const r = buildReceipt(calls, 0, (k) => prices.models[k], N, { lifetime_seconds: 300, block_tokens: 4384 }, []);
+  assert.ok(Math.abs(r.pinned_estimate.cost_usd - 0.003) < 1e-12);
+});

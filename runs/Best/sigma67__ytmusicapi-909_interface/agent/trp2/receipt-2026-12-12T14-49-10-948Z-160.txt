@@ -1,0 +1,9 @@
+trp2 routing receipt
+  calls: 162   switches: 0   sub-tasks: 0
+  model mix:
+    Nemotron 3 Ultra 550B (NVIDIA): 162 calls, $0.0000
+  cost paid: $0.0000   at list prices: $0.8294
+  list-price split: (cached input $0.6217, uncached input $0.1500, output $0.0578)
+  cache hit rate: 95.4%
+  median latency per call: 3511 ms
+  ESTIMATE if pinned to Nemotron 3 Ultra 550B (NVIDIA): $0.8294 (an estimate, not a measurement)

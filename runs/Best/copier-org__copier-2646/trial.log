@@ -1,0 +1,25 @@
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Running command: set -eu; mkdir -p /opt/trp2node && tar xzf /tmp/trp2node.tgz -C /opt/trp2node && printf '%s' '#!/bin/sh
+exec /opt/trp2node/bin/node /opt/trp2node/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js "$@"
+' > /usr/local/bin/pi && chmod 755 /usr/local/bin/pi && mkdir -p "$HOME/.nvm" && printf '%s\n' 'export PATH="/opt/trp2node/bin:$PATH"' > "$HOME/.nvm/nvm.sh" && . "$HOME/.nvm/nvm.sh" && node --version && rm -f /tmp/trp2node.tgz && pi --version
+Command outputs captured
+Running command: mkdir -p "$HOME/.pi/agent" && printf %s '{"retry": {"enabled": true, "maxRetries": 10, "baseDelayMs": 5000, "maxAgentDelayMs": 60000}}' > "$HOME/.pi/agent/settings.json"
+Command outputs captured
+Running command: mkdir -p /tmp/trp2
+Command outputs captured
+docker compose cp failed; retrying upload with tar stream: Docker compose command failed for environment copier-org__copier-2646. Command: docker compose --project-name copier-org__copier-2646__qtqn5pr__env --project-directory C:\Users\kbruy\.cache\harbor\tasks\packages\swe-rebench\copier-org__copier-2646\dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5\environment -f C:\Users\kbruy\AppData\Local\Temp\tmphijbhpou\copier-org__copier-2646__QTQn5PR__env-docker-compose-resources.json -f C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\environments\docker\docker-compose-build.yaml -f C:\Users\kbruy\AppData\Local\Temp\tmpeo6930zc\docker-compose-environment.json -f C:\Users\kbruy\AppData\Local\Temp\tmp4aebqqu2\docker-compose-mounts.json cp C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. main:/tmp/trp2/.pi/extensions. Return code: 1. Stdout:  copier-org__copier-2646__qtqn5pr__env-main-1 Copying C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. to copier-org__copier-2646__qtqn5pr__env-main-1:/tmp/trp2/.pi/extensions
+Error response from daemon: Could not find the file /tmp/trp2/.pi in container cf2003ec8a3f91d31f7c48d3eb21839066b211e6adc0985510c50c7cdf85d548
+. Stderr: None. 
+Running command: pi_instruction_a063f77442d04dcd82b131e3e3e05527="$PI_INSTRUCTION_A063F77442D04DCD82B131E3E3E05527"; unset PI_INSTRUCTION_A063F77442D04DCD82B131E3E3E05527; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_a063f77442d04dcd82b131e3e3e05527" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model trp2/adaptive --extension /tmp/trp2/.pi/extensions/trp2-router.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Wrote Pi trajectory to ..\trp2-jobs\heldout\Best-copier-org__copier-2646\copier-org__copier-2646__QTQn5PR\agent\trajectory.json
+Collecting main service artifacts

@@ -1,0 +1,22 @@
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Running command: set -uo pipefail; for i in 1 2 3; do timeout -k 15 600 bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION METHOD=script bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo '"'"'Error: NVM failed to load'"'"' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version' && exit 0; echo "install attempt $i failed or timed out" >&2; sleep 5; done; exit 1
+Command outputs captured
+Running command: mkdir -p /tmp/trp2
+Command outputs captured
+docker compose cp failed; retrying upload with tar stream: Docker compose command failed for environment nesquena__hermes-webui-330_interface. Command: docker compose --project-name nesquena__hermes-webui-330_inter__pvaxf45__env --project-directory C:\Users\kbruy\.cache\harbor\tasks\packages\swe-rebench\nesquena__hermes-webui-330_interface\32fa6f55229e4a29a0ce24d823a9f7b21340d731031334428d730be44b668444\environment -f C:\Users\kbruy\AppData\Local\Temp\tmpa8lhsan5\nesquena__hermes-webui-330_inter__PVAXF45__env-docker-compose-resources.json -f C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\environments\docker\docker-compose-build.yaml -f C:\Users\kbruy\AppData\Local\Temp\tmppv9tmqr8\docker-compose-environment.json -f C:\Users\kbruy\AppData\Local\Temp\tmpdm_xoh20\docker-compose-mounts.json cp C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. main:/tmp/trp2/.pi/extensions. Return code: 1. Stdout:  nesquena__hermes-webui-330_inter__pvaxf45__env-main-1 Copying C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. to nesquena__hermes-webui-330_inter__pvaxf45__env-main-1:/tmp/trp2/.pi/extensions
+Error response from daemon: Could not find the file /tmp/trp2/.pi in container 258e3f49ce4fc7ad0306d9b09b36d64e22116f81499b6938fb27b1c9e06f201d
+. Stderr: None. 
+Running command: pi_instruction_6653fa4a4686466eb9cb9bd1194b93e1="$PI_INSTRUCTION_6653FA4A4686466EB9CB9BD1194B93E1"; unset PI_INSTRUCTION_6653FA4A4686466EB9CB9BD1194B93E1; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_6653fa4a4686466eb9cb9bd1194b93e1" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model trp2/adaptive --extension /tmp/trp2/.pi/extensions/trp2-router.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to ..\trp2-jobs\heldout\Best-nesquena__hermes-webui-330_interface\nesquena__hermes-webui-330_inter__PVAXF45\agent\trajectory.json
+Collecting main service artifacts

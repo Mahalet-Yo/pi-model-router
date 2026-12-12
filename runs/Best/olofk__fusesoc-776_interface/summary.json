@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/olofk__fusesoc-776_interface",
+  "trial": "olofk__fusesoc-776_interface__nCf8pmY",
+  "reward": 1.0,
+  "passed": true,
+  "exception": "AgentTimeoutError",
+  "calls": 107,
+  "errored_calls": 41,
+  "rate_limited_calls": 39,
+  "last_call_stop_reason": "toolUse",
+  "last_call_error": null,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": 107
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 172614,
+    "output": 10769,
+    "cacheRead": 1841280,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.9142884382196879,
+  "cost_paid_usd": 0.0,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0,
+    "output": 0.0
+  },
+  "cost_list_usd": 0.2935883499999999,
+  "cost_list_split_usd": {
+    "cached_input": 0.1841279999999999,
+    "uncached_input": 0.08630700000000001,
+    "output": 0.023153349999999993
+  },
+  "median_latency_s": 2.622999906539917,
+  "wall_clock_s": 3000.0749781131744,
+  "config": "Best",
+  "job": "Best-olofk__fusesoc-776_interface"
+}

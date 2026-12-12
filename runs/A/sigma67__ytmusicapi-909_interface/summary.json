@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+  "trial": "sigma67__ytmusicapi-909_interfac__W7VFo6U",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 105,
+  "errored_calls": 37,
+  "rate_limited_calls": 33,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": 105
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 263324,
+    "output": 24922,
+    "cacheRead": 5677280,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.9556738675057284,
+  "cost_paid_usd": 0.0,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0,
+    "output": 0.0
+  },
+  "cost_list_usd": 0.7529722999999998,
+  "cost_list_split_usd": {
+    "cached_input": 0.5677279999999999,
+    "uncached_input": 0.13166199999999997,
+    "output": 0.05358229999999999
+  },
+  "median_latency_s": 3.49399995803833,
+  "wall_clock_s": 1270.8130180835724,
+  "config": "A",
+  "job": "A-sigma67__ytmusicapi-909_interface"
+}

@@ -6,7 +6,8 @@
 //                           low confidence, keeps the current model
 //   3b session_start        the first call goes to session_start.model
 //   4 step_up               a run signal (or the first edit) moves up to step_up.to
-//   5 step_down             a move down needs a clean stretch and a cold cache or a paying switch
+//   5 step_down             a move down needs a first edit (if required), a clean stretch, and a
+//                           cold cache or a paying switch
 //   6 cost_ceiling          at the ceiling, the cheapest allowed model at or above the floor
 //   7 floor                 never below the minimum tier of a sensitive path
 //   7b compatibility        no switch to a model that refuses the history's tool calls (a step-up
@@ -150,7 +151,10 @@ export function decide(i: DecideInput): Decision {
     const curCold = est.stay.cache === "cold";
     const clean = i.state.clean_calls >= p.step_down.after_clean_calls;
     const cacheOk = p.step_down.only_when_cache_cold ? curCold : curCold || est.switch_pays === true;
-    if (i.state.calls_since_switch < p.no_switch.min_calls_between_switches) {
+    if (p.step_down.requires_edit && !i.signals.has_edited) {
+      candidate = cur;
+      rules.push("step_down_blocked:no_edit_yet");
+    } else if (i.state.calls_since_switch < p.no_switch.min_calls_between_switches) {
       candidate = cur;
       rules.push(`no_switch:too_soon_${i.state.calls_since_switch}<${p.no_switch.min_calls_between_switches}`);
     } else if (!clean) {

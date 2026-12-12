@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/sigma67__ytmusicapi-909_interface",
+  "trial": "sigma67__ytmusicapi-909_interfac__CL7UTUS",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 15,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "stop",
+  "last_call_error": null,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": 15
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 176954,
+    "output": 4298,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.0,
+  "cost_paid_usd": 0.0366802,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0353908,
+    "output": 0.0012894
+  },
+  "cost_list_usd": 0.0366802,
+  "cost_list_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0353908,
+    "output": 0.0012894
+  },
+  "median_latency_s": 1.7279999256134033,
+  "wall_clock_s": 46.085182905197144,
+  "config": "B",
+  "job": "B-sigma67__ytmusicapi-909_interface"
+}

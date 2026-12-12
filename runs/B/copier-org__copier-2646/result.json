@@ -1,0 +1,140 @@
+{
+    "schema_version": 1,
+    "id": "ebafebc4-cb55-49e8-85f0-e876aa08b0fb",
+    "task_name": "swe-rebench/copier-org__copier-2646",
+    "trial_name": "copier-org__copier-2646__Zr3NirQ",
+    "trial_uri": "file:///C:/Users/kbruy/OneDrive/Desktop/ClaudCode/trp2-jobs/heldout/B-copier-org__copier-2646/copier-org__copier-2646__Zr3NirQ",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "copier-org__copier-2646",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "4bee14f80da5327e02eb8c2d20117510127b29725a52c2972518605e9b3b0cdb",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/copier-org__copier-2646",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "copier-org__copier-2646__Zr3NirQ",
+        "trials_dir": "..\\trp2-jobs\\heldout\\B-copier-org__copier-2646",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 4.0,
+        "environment_build_timeout_multiplier": 3.0,
+        "agent": {
+            "name": "harbor_adapter.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "cloudflare-workers-ai/@cf/openai/gpt-oss-20b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0",
+                "routing": "off"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "3d9142ab-4a68-4b42-b211-dc208d823907",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "cloudflare-workers-ai/@cf/openai/gpt-oss-20b",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 130300,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 2961,
+        "cost_usd": 0.0269483,
+        "model_usage": {
+            "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": {
+                "n_input_tokens": 130300,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 2961,
+                "cost_usd": 0.0269483
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T09:40:40.193111Z",
+    "finished_at": "2026-12-12T09:44:00.760295Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T09:40:40.288085Z",
+        "finished_at": "2026-12-12T09:40:44.181452Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T09:40:44.181550Z",
+        "finished_at": "2026-12-12T09:40:58.956514Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T09:40:58.956966Z",
+        "finished_at": "2026-12-12T09:41:43.239469Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T09:41:44.229003Z",
+        "finished_at": "2026-12-12T09:43:56.780108Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

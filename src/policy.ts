@@ -21,6 +21,8 @@ export interface Floor {
 export interface CacheRule {
   lifetime_seconds: number;
   write_billed_as: "input" | "cacheWrite";
+  /** The provider caches whole blocks of this many tokens (0 = any length). */
+  block_tokens: number;
 }
 
 export interface Policy {
@@ -44,7 +46,7 @@ export interface Policy {
     first_edit_steps_up: boolean;
     effort_on_strong: string;
   };
-  step_down: { to: string; after_clean_calls: number; only_when_cache_cold: boolean };
+  step_down: { to: string; after_clean_calls: number; only_when_cache_cold: boolean; requires_edit: boolean };
   no_switch: {
     min_calls_between_switches: number;
     min_engine_confidence: number;
@@ -100,6 +102,7 @@ export function validatePolicy(p: any): Policy {
   need(sd && p.models[sd.to], "step_down.to must name a model");
   need(isNum(sd.after_clean_calls) && sd.after_clean_calls >= 1, "step_down.after_clean_calls must be >= 1");
   need(typeof sd.only_when_cache_cold === "boolean", "step_down.only_when_cache_cold must be true or false");
+  need(typeof sd.requires_edit === "boolean", "step_down.requires_edit must be true or false");
   const ns = p.no_switch;
   need(ns && isNum(ns.min_calls_between_switches), "no_switch.min_calls_between_switches missing");
   need(isNum(ns.min_engine_confidence), "no_switch.min_engine_confidence missing");
@@ -109,6 +112,7 @@ export function validatePolicy(p: any): Policy {
     const prov = p.models[n].provider;
     need(p.cache[prov] && isNum(p.cache[prov].lifetime_seconds), `cache.${prov}.lifetime_seconds missing`);
     need(["input", "cacheWrite"].includes(p.cache[prov].write_billed_as), `cache.${prov}.write_billed_as must be input or cacheWrite`);
+    need(isNum(p.cache[prov].block_tokens) && p.cache[prov].block_tokens >= 0, `cache.${prov}.block_tokens must be a number >= 0`);
   }
   need(p.subtask && p.models[p.subtask.default_model], "subtask.default_model must name a model");
   need(isNum(p.subtask.max_spec_chars), "subtask.max_spec_chars missing");

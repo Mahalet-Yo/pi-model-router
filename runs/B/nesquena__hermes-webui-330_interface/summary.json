@@ -1,0 +1,39 @@
+{
+  "task": "swe-rebench/nesquena__hermes-webui-330_interface",
+  "trial": "nesquena__hermes-webui-330_inter__wwjHBS5",
+  "reward": 0.0,
+  "passed": false,
+  "exception": "AgentTimeoutError",
+  "calls": 2,
+  "errored_calls": 0,
+  "rate_limited_calls": 0,
+  "last_call_stop_reason": "toolUse",
+  "last_call_error": null,
+  "model_mix": {
+    "cloudflare-workers-ai/@cf/openai/gpt-oss-20b": 2
+  },
+  "switches": 0,
+  "tokens": {
+    "input": 3454,
+    "output": 103,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "cache_hit_rate": 0.0,
+  "cost_paid_usd": 0.0007217,
+  "cost_paid_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0006908000000000001,
+    "output": 3.09e-05
+  },
+  "cost_list_usd": 0.0007217000000000001,
+  "cost_list_split_usd": {
+    "cached_input": 0.0,
+    "uncached_input": 0.0006908000000000001,
+    "output": 3.09e-05
+  },
+  "median_latency_s": 1.9154998064041138,
+  "wall_clock_s": 3000.011883020401,
+  "config": "B",
+  "job": "B-nesquena__hermes-webui-330_interface"
+}

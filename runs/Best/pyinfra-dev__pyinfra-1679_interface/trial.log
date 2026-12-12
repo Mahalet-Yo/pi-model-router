@@ -1,0 +1,26 @@
+Skipping image OS validation for hb__1512c8c062012f25805d22a90ae87d49: docker inspect returned 1
+Running command: set -eu; mkdir -p /opt/trp2node && tar xzf /tmp/trp2node.tgz -C /opt/trp2node && printf '%s' '#!/bin/sh
+exec /opt/trp2node/bin/node /opt/trp2node/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js "$@"
+' > /usr/local/bin/pi && chmod 755 /usr/local/bin/pi && mkdir -p "$HOME/.nvm" && printf '%s\n' 'export PATH="/opt/trp2node/bin:$PATH"' > "$HOME/.nvm/nvm.sh" && . "$HOME/.nvm/nvm.sh" && node --version && rm -f /tmp/trp2node.tgz && pi --version
+Command outputs captured
+Running command: mkdir -p "$HOME/.pi/agent" && printf %s '{"retry": {"enabled": true, "maxRetries": 10, "baseDelayMs": 5000, "maxAgentDelayMs": 60000}}' > "$HOME/.pi/agent/settings.json"
+Command outputs captured
+Running command: mkdir -p /tmp/trp2
+Command outputs captured
+docker compose cp failed; retrying upload with tar stream: Docker compose command failed for environment pyinfra-dev__pyinfra-1679_interface. Command: docker compose --project-name pyinfra-dev__pyinfra-1679_interf__a7oqymv__env --project-directory C:\Users\kbruy\.cache\harbor\tasks\packages\swe-rebench\pyinfra-dev__pyinfra-1679_interface\dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98\environment -f C:\Users\kbruy\AppData\Local\Temp\tmppg36nunb\pyinfra-dev__pyinfra-1679_interf__A7oQymv__env-docker-compose-resources.json -f C:\Users\kbruy\AppData\Roaming\Python\Python315\site-packages\harbor\environments\docker\docker-compose-build.yaml -f C:\Users\kbruy\AppData\Local\Temp\tmp_an62_dk\docker-compose-environment.json -f C:\Users\kbruy\AppData\Local\Temp\tmpjbgey47w\docker-compose-mounts.json cp C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. main:/tmp/trp2/.pi/extensions. Return code: 1. Stdout:  pyinfra-dev__pyinfra-1679_interf__a7oqymv__env-main-1 Copying C:\Users\kbruy\OneDrive\Desktop\ClaudCode\pi-model-router\.pi\extensions/. to pyinfra-dev__pyinfra-1679_interf__a7oqymv__env-main-1:/tmp/trp2/.pi/extensions
+Error response from daemon: Could not find the file /tmp/trp2/.pi in container 5b3373f2927e8c03dcc40532fd64686e72ddc46524ac3670afbfcd8919a3adb1
+. Stderr: None. 
+Running command: pi_instruction_7b151fafaf6947c89b25e710d92d4dbf="$PI_INSTRUCTION_7B151FAFAF6947C89B25E710D92D4DBF"; unset PI_INSTRUCTION_7B151FAFAF6947C89B25E710D92D4DBF; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_7b151fafaf6947c89b25e710d92d4dbf" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model trp2/adaptive --extension /tmp/trp2/.pi/extensions/trp2-router.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to ..\trp2-jobs\heldout\Best-pyinfra-dev__pyinfra-1679_interface\pyinfra-dev__pyinfra-1679_interf__A7oQymv\agent\trajectory.json
+Collecting main service artifacts

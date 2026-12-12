@@ -6,7 +6,8 @@
 // call, if that call was less than the provider's cache lifetime ago and no compaction happened
 // since; `firstPrice` is the input price, or the cache-write price for providers that bill the
 // first sight of a prefix as a cache write. A model the session never used, or whose cache has
-// expired, starts cold.
+// expired, starts cold. Providers that cache whole blocks (NVIDIA: 4,384 tokens) only count the
+// whole blocks of the prefix as warm.
 //
 // One call is not the whole story: a switch is dearer now and may be cheaper later. So the
 // decision compares total cost over the next `horizon` calls:
@@ -53,7 +54,11 @@ export function warmTokens(view: CacheView, rule: CacheRule, rates: Rates, now: 
   if (view.resetSince) return { warm: 0, reason: "compaction since last call" };
   const idle = (now - view.lastCallAt) / 1000;
   if (idle > rule.lifetime_seconds) return { warm: 0, reason: `idle ${Math.round(idle)}s > lifetime ${rule.lifetime_seconds}s` };
-  return { warm: Math.min(view.servedPrefix, prompt), reason: null };
+  const prefix = Math.min(view.servedPrefix, prompt);
+  const block = rule.block_tokens ?? 0;
+  const warm = block > 0 ? Math.floor(prefix / block) * block : prefix;
+  if (warm <= 0) return { warm: 0, reason: `prefix ${prefix} shorter than one cache block (${block})` };
+  return { warm, reason: null };
 }
 
 export function estimateCall(
