@@ -27,7 +27,12 @@ What this plugin does not do, or does not do well, as of policy 2.1.0 and plugin
 - **A run stopped by Harbor's time limit has no receipt.** Harbor kills Pi at 50 minutes, before
   the plugin's end-of-run handler writes the receipt (Best on copier and fusesoc). The decision
   trace is complete, and `summary.json` is computed from Pi's session file, so RESULTS.md is not
-  affected.
+  affected. For those two runs, `scripts/reconstruct_receipt.ts` rebuilt the receipt from the
+  trace's usage records with the plugin's own `buildReceipt`. The files are named
+  `receipt-*.reconstructed.{json,txt}` and are marked `"reconstructed": true`. A check against
+  hermes-webui, which has a real receipt, gives identical output, and both reconstructed totals
+  match `summary.json` ($0.2089 and $0.2936 at list prices). The plugin still does not write
+  the receipt incrementally, so a killed run outside Harbor has the same gap.
 
 ## Cost model
 

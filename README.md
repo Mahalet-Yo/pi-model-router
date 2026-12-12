@@ -16,7 +16,25 @@ The pool:
 
 ## Install and run
 
-Install (Node 23.6 or newer for the tests; Python 3.12+ and Docker for Harbor):
+**One command to install the plugin into the pinned Pi (1.8.0):**
+
+```bash
+scripts/install.sh      # npm i -g @earendil-works/pi-coding-agent@1.8.0, then copies the plugin
+                        # to ~/.pi/agent/extensions/trp2-router/ (auto-discovered by Pi)
+pi --model trp2/adaptive
+```
+
+**One command to run a configuration on a list of task ids** (Harbor, one task at a time, each
+job collected into `runs/<config>/<task>/` and, for Best, `traces/<task>.jsonl`):
+
+```bash
+scripts/run_config.sh Best jobs copier-org__copier-2646 olofk__fusesoc-776_interface   # A, B or Best
+```
+
+Inside Pi, `/route` explains recent decisions, `/route receipt` prints the receipt and
+`/route off` pins the strong model; `TRP2_ROUTING=off` starts with routing off.
+
+Development setup (Node 23.6 or newer for the tests; Python 3.12+ and Docker for Harbor):
 
 ```bash
 pip install harbor==0.28.0 && npm test
@@ -61,7 +79,8 @@ src/                           policy loading and validation, signals, economics
 policy/policy.json             the routing policy (version 2.1.0), explained in POLICY.md
 prices/prices.json             the price sheet (paid prices and list prices, with a checked date)
 harbor_adapter/routed_pi.py    the Harbor agent: Pi plus this plugin
-scripts/                       run.sh, collect.py, results.py
+scripts/                       install.sh, run_config.sh, run.sh, collect.py, results.py,
+                               reconstruct_receipt.ts, explain_trace.py (one decision in words)
 tests/                         unit tests (npm test); tests/live/ holds the model-change probes and their output
 runs/, traces/                 Harbor output for A, B and Best on the held-out tasks; Best's decision traces
 HELDOUT.md                     the shared held-out list, unchanged

@@ -10,7 +10,7 @@ Each claim this project makes, the evidence for it, and how strong that evidence
 | 2 | A model change made by `route()` takes effect at the next LLM call, never in flight. | `tests/live/out/` (route and setModel probes) | Measured |
 | 3 | Nemotron (NVIDIA) and gpt-oss-20b (Workers AI) accept each other's tool calls in both directions. | `tests/live/out-matrix-nemotron/` | Measured (short probes) |
 | 4 | Gemini 3.8 Flash refuses a history containing another model's tool calls (HTTP 400, missing `thought_signature`). | `tests/live/out-matrix-gemini/` | Measured |
-| 5 | NVIDIA caches Nemotron prompts in whole 4,384-token blocks, for at least 275 s. | tuning run `smoke-A-pykern`; all 913 Nemotron calls in `runs/A` and `runs/Best` report `cacheRead` as a multiple of 4,384 | Measured; the lifetime is a lower bound |
+| 5 | NVIDIA caches Nemotron prompts in whole 4,384-token blocks, for at least 275 s. | tuning run `smoke-A-pykern`; all 628 Nemotron calls that returned usage in `runs/A` and `runs/Best` (913 including error replies, which carry no tokens) report `cacheRead` as a multiple of 4,384 | Measured; the lifetime is a lower bound |
 | 6 | Workers AI gave no cache discount for gpt-oss-20b in our runs. | every `runs/B/*/summary.json`: `cacheRead` 0 | Measured |
 | 7 | A renamed or missing policy key stops the plugin with an error instead of silently changing routing. | `tests/policy.test.ts` | Tested |
 | 8 | Nothing in the task text can lower a floor for sensitive paths. | rule order in `src/decide.ts`; `tests/policy.test.ts` | Tested; no held-out task touched a floor path |

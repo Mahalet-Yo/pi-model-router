@@ -1,0 +1,35 @@
+{
+  "reconstructed": true,
+  "source": "usage records in the plugin trace; run killed before session_shutdown",
+  "calls": 55,
+  "switches": 0,
+  "model_mix": {
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "calls": 55,
+      "input": 119367,
+      "cacheRead": 1227520,
+      "cacheWrite": 0,
+      "output": 12311,
+      "cost_usd": 0
+    }
+  },
+  "cost_usd": 0,
+  "cost_at_basis_usd": 0.20890414999999998,
+  "cost_split_usd": {
+    "cached_input": 0.12275200000000003,
+    "uncached_input": 0.0596835,
+    "output": 0.026468649999999993
+  },
+  "cache_hit_rate": 0.9113756387878121,
+  "median_latency_ms": 3173,
+  "pinned_estimate": {
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "cost_usd": 0.20890414999999998,
+    "label": "ESTIMATE, not a measurement",
+    "method": "calls that ran on the pinned model at their measured cost; other calls' token counts priced at the pinned model's rates (pricing basis), cached up to the previous prompt in whole cache blocks when inside the cache lifetime"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

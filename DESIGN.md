@@ -69,9 +69,25 @@ switch rather than routing on difficulty alone. The strong model is free to us, 
 list prices (POLICY.md). The trace records estimate, reported cost, list-price cost and the
 estimate's error on every call, so these assumptions are checked, not trusted.
 
+**Break-even for a step-down, with numbers.** Let *f* be the fraction of the prompt warm on
+Nemotron and *r* = output/prompt. At list prices (Nemotron $0.50 input, $0.10 cached, $2.15
+output; gpt-oss $0.20 / no cache / $0.30), one call is cheaper on gpt-oss when
+`0.50 − 0.40f + 2.15r > 0.20 + 0.30r`, that is when **f < (0.30 + 1.85r) / 0.40**. With the
+measured r = 0.006 (all Best calls), the step-down pays only when **f < 78 %**. Cold (f = 0), it
+always pays: $0.50 against $0.20 per million input. At OpenRouter's 2026-12-12 price ($0.30 /
+$0.06 / $1.20) the line falls to **f < 44 %**. The measured cached fraction on Best's Nemotron
+calls was **93 %**, above both lines, so the warm-cache rule held whenever a step-down was
+otherwise allowed. In the opposite direction, a step-up to a cold Nemotron always costs more, so
+it happens only when a trouble rule forces it. The 5-call horizon changes these lines only by
+the prompt growth, which re-warms Nemotron after one call.
+
 ## What a switch loses
 
-Recorded in each decision's `lost` field:
+Recorded in each decision's `lost` field. A real example comes from the live container probe
+`tests/live/out-plugin/trp2/trace-2026-12-11T19-36-41-812Z-8.jsonl`, at seq 3: a forced
+`step_up:failed_command` from gpt-oss to Nemotron with
+`"lost": {"thinking_blocks": 2, "cache_prefix_tokens": 0, ...}` and both estimates (stay $0.000315
+cold, switch cold). The list:
 
 - the warm cache prefix (zero here, but tracked);
 - the previous model's thinking blocks, which Pi does not replay to a different model;
@@ -80,6 +96,14 @@ Recorded in each decision's `lost` field:
 
 Effort does not travel: NVIDIA's catalog entry in Pi does not support a reasoning-effort setting,
 so "high effort" on Nemotron is recorded but has no effect.
+
+## Context integrity
+
+The plugin never rewrites what is sent. It registers no `context` handler and no
+`before_provider_request` handler. It only chooses the model (and effort) for the next call, and
+Pi sends the same message history it would have sent anyway. The only change Pi itself makes on a
+switch is to drop the other model's thinking blocks, which the `lost` field records. Compaction is
+Pi's own; the plugin observes it.
 
 ## Compaction
 

@@ -33,6 +33,18 @@ Best and A used the same model on every call, so the difference between them is 
 variation, not routing. Do not read Best's lower cost as a saving. Five tasks with one attempt each
 cannot separate the two; that would take dozens of tasks with repeats.
 
+**What routing saved and what it cost.** It saved $0, because it never switched. Its cost was the
+plugin's own work, about 2 ms per decision at most, plus a trace file and a receipt per run. It
+caused no failed tasks and changed no requests.
+
+## What an engineer will see, and how to turn it off
+
+Pi shows the model as `trp2/adaptive`. Typing `/route` explains the last decisions (which model,
+which rule, the cost of staying against switching), `/route receipt` prints the cost receipt, and
+every run ends with that receipt. Traces go to `TRP2_LOG_DIR`. To turn routing off, use any one of
+these: `/route off` in a session, `TRP2_ROUTING=off` before starting Pi, or picking a real model
+such as Nemotron with `--model`.
+
 ## What would change the answer
 
 - **A cheap model that both caches and finishes tasks.** Routing then pays on long sessions after

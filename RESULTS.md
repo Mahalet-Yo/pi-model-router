@@ -51,7 +51,7 @@ How to read it:
 - **Paid** is what we were billed. NVIDIA build's free tier is $0, so A and Best cost nothing; B
   cost a few cents.
 - **Cache hit rate** is cached input tokens over all input tokens. NVIDIA cached 92 % of
-  Nemotron's input, in whole 4,384-token blocks (all 646 Nemotron calls). Workers AI cached
+  Nemotron's input, in whole 4,384-token blocks (all 628 Nemotron calls that returned usage). Workers AI cached
   nothing.
 - **Median latency** is per LLM call, as Pi recorded it. **Wall clock** is Harbor's agent
   execution time per task. It is inflated by x86 emulation on an ARM laptop and by NVIDIA's rate
@@ -59,6 +59,10 @@ How to read it:
 - **LLM calls** counts every assistant message, including calls that ended in a provider error and
   were retried: 124 of A's 429 and 161 of Best's 484. Those fast error replies also pull the
   median latency down a little. Without them A made 305 calls and Best 323.
+- **Receipts.** Every Best run has a receipt in `runs/Best/<task>/agent/trp2/`. Copier and
+  fusesoc hit Harbor's time limit before the plugin wrote its receipt, so theirs are
+  **reconstructed** from the trace's usage records by `scripts/reconstruct_receipt.ts`
+  (`receipt-*.reconstructed.*`). They match `summary.json`: $0.2089 and $0.2936 at list prices.
 
 ## What the numbers say
 
